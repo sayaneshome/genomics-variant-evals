@@ -1,0 +1,10 @@
+G9 Borzoi per replicate AUROC: [0.833, 0.842, 0.827, 0.835]
+G9 Borzoi 4-replicate average AUROC: 0.852
+  95% CI 0.821-0.882
+paired, ChromBPNet (5-fold) - Borzoi (4-rep): +0.0257 [-0.0032,+0.0544] p=0.0780
+paired, Borzoi (4-rep) - Enformer: +0.0328 [+0.0110,+0.0553] p=0.0024
+paired, Borzoi (4-rep) - Borzoi (rep0): +0.0193 [+0.0034,+0.0358] p=0.0176
+G12 concordant: rep0 rho=0.437  per-rep [np.float64(0.437), np.float64(0.433), np.float64(0.424), np.float64(0.423)]  4-rep avg rho=0.441
+   element CI 0.306 to 0.573
+G12 adversarial: rep0 rho=0.148  per-rep [np.float64(0.148), np.float64(0.12), np.float64(0.084), np.float64(0.154)]  4-rep avg rho=0.140
+   element CI -0.047 to 0.333

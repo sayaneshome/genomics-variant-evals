@@ -1,0 +1,19 @@
+check: published ensemble AUROC 0.878  recomputed 0.878  corr 1.0
+
+single fold models, each over all 600 (mixes seen/unseen):
+  fold0: 0.846
+  fold1: 0.814
+  fold2: 0.874
+  fold3: 0.826
+  fold4: 0.848
+
+single model, saw the chromosome (random seen fold per variant, 200 draws): 0.842
+single model, never saw it (out-of-fold):                                   0.837
+4-model ensemble, all saw it:                                               0.875
+5-model ensemble (published):                                               0.878
+
+paired bootstrap, 10,000 resamples:
+  ensemble - out-of-fold          +0.0412 [+0.0221,+0.0604] p=0.0000
+  OOF ChromBPNet - Borzoi         +0.0038 [-0.0302,+0.0380] p=0.8282
+  OOF ChromBPNet - Enformer       +0.0173 [-0.0166,+0.0506] p=0.3252
+  ensemble ChromBPNet - Borzoi    +0.0450 [+0.0144,+0.0750] p=0.0024

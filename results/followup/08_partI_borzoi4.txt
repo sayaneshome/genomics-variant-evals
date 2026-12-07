@@ -1,0 +1,5 @@
+ChromBPNet: AUROC 0.878 [0.851 0.904]  AUPRC 0.897 [0.869 0.921]  acc 0.777 [0.46  0.543]  pAUC 0.582
+Borzoi4: AUROC 0.852 [0.82  0.882]  AUPRC 0.838 [0.795 0.879]  acc 0.792 [0.46 0.54]  pAUC 0.328
+Enformer: AUROC 0.819 [0.786 0.853]  AUPRC 0.804 [0.756 0.85 ]  acc 0.748 [0.46  0.538]  pAUC 0.289
+accuracy ChromBPNet: 0.777 CI [0.743 0.81 ]
+accuracy Borzoi4: 0.792 CI [0.758 0.823]

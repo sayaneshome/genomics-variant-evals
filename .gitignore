@@ -1,0 +1,12 @@
+# ground truth and per-variant predictions stay private
+keys/
+*_predictions.csv
+*_baseline*.csv
+*_leakage_probe.csv
+neural_baselines/
+llm_rounds/
+# caches
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/

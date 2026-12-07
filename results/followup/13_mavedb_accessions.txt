@@ -1,0 +1,24 @@
+                        urn                                                       title     cells  n_variants
+0   urn:mavedb:00000006-a-1                      Trivariate regression scores for ALDOB                   777
+1   urn:mavedb:00000007-a-1                      Trivariate regression scores for ECR11                  1860
+2   urn:mavedb:00000014-a-1              Saturation mutagenesis MPRA of BCL11A enhancer       HEL        2062
+3   urn:mavedb:00000015-a-1                  Saturation mutagenesis MPRA of F9 promoter     HepG2         984
+4   urn:mavedb:00000016-a-1               Saturation mutagenesis MPRA of FOXE1 promoter      HeLa        2048
+5   urn:mavedb:00000017-a-1               Saturation mutagenesis MPRA of GP1BB promoter       HEL        1268
+6   urn:mavedb:00000018-a-1                 Saturation mutagenesis MPRA of HBB promoter       HEL         623
+7   urn:mavedb:00000019-a-1                Saturation mutagenesis MPRA of HBG1 promoter       HEL         907
+8   urn:mavedb:00000020-a-1               Saturation mutagenesis MPRA of HNF4A promoter   HEK293T         977
+9   urn:mavedb:00000021-a-1                Saturation mutagenesis MPRA of IRF4 enhancer                  1510
+10  urn:mavedb:00000022-a-1                Saturation mutagenesis MPRA of IRF6 enhancer     HaCaT        1906
+11  urn:mavedb:00000023-a-2   Saturation mutagenesis MPRA of LDLR promoter, replicate 2     HepG2        1093
+12  urn:mavedb:00000024-a-1                Saturation mutagenesis MPRA of MSMB promoter   HEK293T        2019
+13  urn:mavedb:00000025-a-1     Saturation mutagenesis MPRA of MYC enhancer (rs6983267)   HEK293T        1950
+14  urn:mavedb:00000026-a-1    Saturation mutagenesis MPRA of MYC enhancer (rs11986220)     LNCaP        1681
+15  urn:mavedb:00000027-b-1           Saturation mutagenesis MPRA of PKLR promoter, 48h      K562        1794
+16  urn:mavedb:00000028-a-1                 Saturation mutagenesis MPRA of RET enhancer  Neuro-2a        1962
+17  urn:mavedb:00000029-a-2  Saturation mutagenesis MPRA of SORT1 enhancer, replicate 2     HepG2        1998
+18  urn:mavedb:00000030-a-1              Saturation mutagenesis MPRA of TCF7L2 enhancer      MIN6        1910
+19  urn:mavedb:00000031-a-1           Saturation mutagenesis MPRA of TERT promoter, HEK   HEK293T         975
+20  urn:mavedb:00000032-a-1                Saturation mutagenesis MPRA of UC88 enhancer  Neuro-2a        1964
+21  urn:mavedb:00000033-a-1              Saturation mutagenesis MPRA of ZFAND3 enhancer      MIN6        2012
+22  urn:mavedb:00000034-b-1   Saturation mutagenesis MPRA of ZRS enhancer, Hoxd13+Hand2    NIH3T3        1662

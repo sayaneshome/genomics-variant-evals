@@ -1,0 +1,6 @@
+elements: 23 {'MSMB promoter': 16, 'IRF4 enhancer': 15, 'SORT1 enhancer': 11, 'ECR11 enhancer': 11, 'IRF6 enhancer': 9, 'MYC enhancer (rs6983267)': 9, 'ZFAND3 enhancer': 9, 'GP1BB promoter': 8, 'PKLR promoter': 8, 'MYC enhancer (rs11986220)': 7, 'ZRS enhancer': 7, 'UC88 enhancer': 6, 'BCL11A enhancer': 5, 'RET enhancer': 5, 'TCF7L2 enhancer': 4, 'LDLR promoter': 3, 'F9 promoter': 3, 'TERT promoter': 3, 'ALDOB enhancer': 3, 'HNF4A promoter': 3, 'HBB promoter': 2, 'HBG1 promoter': 2, 'FOXE1 promoter': 1}
+Enformer    rho=+0.198 [+0.035,+0.358]
+Borzoi      rho=+0.173 [+0.008,+0.324]
+ChromBPNet  rho=+0.032 [-0.136,+0.199]
+Evo 2       rho=+0.023 [-0.139,+0.188]
+phyloP      rho=-0.043 [-0.208,+0.123]

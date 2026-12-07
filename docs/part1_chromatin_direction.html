@@ -1,0 +1,580 @@
+<title>Zero-shot Variant Effects I</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Karla:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --paper:#FAF9F6; --card:#FFFFFF; --wash:#F1EFE9;
+    --ink:#1B1B1E; --body:#32323A; --muted:#6F6A62; --rule:#E2DFD8;
+    --accent:#1F556F; --good:#2C6549; --bad:#8E3C36; --zero:#A9A49B;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#15161A; --card:#1C1D21; --wash:#22232A;
+      --ink:#F0EEE9; --body:#D3D0CA; --muted:#98938B; --rule:#2C2D34;
+      --accent:#7CB4D2; --good:#6FB38C; --bad:#D4786C; --zero:#6A665E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#15161A; --card:#1C1D21; --wash:#22232A;
+    --ink:#F0EEE9; --body:#D3D0CA; --muted:#98938B; --rule:#2C2D34;
+    --accent:#7CB4D2; --good:#6FB38C; --bad:#D4786C; --zero:#6A665E;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--paper); color:var(--body);
+    font-family:Karla,system-ui,-apple-system,sans-serif;
+    font-size:16.5px; line-height:1.68;
+    padding-block:56px 88px; padding-left:20px; padding-right:20px;
+  }
+  .wrap{max-width:760px; margin:0 auto}
+
+  h1,h2,h3,h4{font-family:Newsreader,Georgia,serif; color:var(--ink); margin:0; text-wrap:balance}
+  h1{font-size:clamp(28px,4.8vw,40px); font-weight:500; line-height:1.14; letter-spacing:-.012em}
+  h2{font-size:clamp(20px,3vw,25px); font-weight:500; line-height:1.24}
+  h3{font-size:17.5px; font-weight:600; font-family:Karla,sans-serif}
+  h4{font-size:15.5px; font-weight:700; font-family:Karla,sans-serif; color:var(--ink)}
+  p{margin:0}
+
+  header{display:flex; flex-direction:column; padding-bottom:24px; border-bottom:2px solid var(--ink)}
+  .kicker{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.17em; color:var(--accent)}
+
+  .abstract{
+    background:var(--wash); border:1px solid var(--rule);
+    padding:20px 22px; margin-top:28px; display:flex; flex-direction:column; gap:10px;
+  }
+  .abstract h3{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.13em; color:var(--accent); font-family:Karla,sans-serif}
+  .abstract p{font-size:16px; max-width:none}
+
+  section{padding-block:36px; border-bottom:1px solid var(--rule); display:flex; flex-direction:column; gap:16px}
+  section:last-of-type{border-bottom:none}
+  .shead{display:flex; gap:13px; align-items:baseline}
+  .shead .n{font-family:Newsreader,serif; font-size:19px; font-weight:600; color:var(--accent); flex:none; min-width:22px}
+  section > p, section > ul, section > ol, section > dl, section > h3, section > h4{max-width:68ch}
+  .sub{display:flex; flex-direction:column; gap:12px; padding-top:6px}
+
+  .tbl{width:100%; overflow-x:auto; margin-block:4px}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:520px}
+  table.wide{min-width:680px}
+  table.fixed{table-layout:fixed}
+  table.fixed td,table.fixed th{vertical-align:top; overflow-wrap:anywhere}
+  table.fixed code{overflow-wrap:anywhere; background:none; padding:0}
+  table.fixed td.n{overflow-wrap:normal; white-space:nowrap}
+  table.fixed td.r + td, table.fixed th.r + th{padding-left:28px}
+  caption{caption-side:bottom; text-align:left; font-size:13px; color:var(--muted); padding-top:10px; line-height:1.55}
+  th{
+    font-family:Karla,sans-serif; font-size:10.5px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.09em; color:var(--muted); text-align:left;
+    padding:0 14px 7px 0; border-bottom:1.5px solid var(--ink); white-space:nowrap;
+  }
+  td{padding:9px 14px 9px 0; border-bottom:1px solid var(--rule); vertical-align:baseline}
+  tr:last-child td{border-bottom:none}
+  tr.rule-top td{border-top:1px solid var(--ink)}
+  .r,th.r{text-align:right; padding-right:0; padding-left:18px}
+  .v{font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink)}
+  .ci{font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted); white-space:nowrap}
+  .n{font-variant-numeric:tabular-nums; color:var(--muted)}
+  .q{font-size:13.5px; color:var(--muted)}
+
+  .quad{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--rule); border:1px solid var(--rule); margin-block:4px}
+  .qc{background:var(--card); padding:15px; display:flex; flex-direction:column; gap:6px}
+  .qc.trap{background:var(--wash)}
+  .qc .t{font-size:14px; font-weight:700; color:var(--ink)}
+  .qc .d{font-size:13.5px; color:var(--muted); line-height:1.5}
+  @media (max-width:540px){.quad{grid-template-columns:1fr}}
+
+  .box{background:var(--card); border:1px solid var(--rule); border-left:3px solid var(--accent); padding:16px 19px; display:flex; flex-direction:column; gap:8px; max-width:68ch}
+  .box h4{font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--accent); font-family:Karla,sans-serif}
+  .box p{font-size:15.5px}
+
+  ul,ol{margin:0; padding-left:22px; display:flex; flex-direction:column; gap:9px}
+  li{font-size:16px}
+  dl{margin:0; display:flex; flex-direction:column; gap:14px}
+  dt{font-weight:700; color:var(--ink); font-size:16px}
+  dd{margin:0; font-size:15.5px; color:var(--muted)}
+
+  .refs{display:flex; flex-direction:column; gap:12px; font-size:14px}
+  .refs div{display:grid; grid-template-columns:24px 1fr; gap:8px; color:var(--muted)}
+  .refs .m{color:var(--accent); font-weight:600; font-family:Newsreader,serif}
+  .refs b{color:var(--ink); font-weight:600}
+  i.sp{font-style:italic}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.87em; background:var(--wash); padding:1px 5px}
+  a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--rule)}
+  a:hover{border-bottom-color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ---- figures ---- */
+  :root{
+    --c1:#1F556F; --c2:#8E6A2F; --c3:#6B4A7A; --c4:#2C6549; --czero:#A9A49B;
+    --band:rgba(31,85,111,.07); --gridc:#E2DFD8;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --c1:#7CB4D2; --c2:#D4A95F; --c3:#B392C4; --c4:#6FB38C; --czero:#6A665E;
+      --band:rgba(124,180,210,.10); --gridc:#2C2D34;
+    }
+  }
+  :root[data-theme="dark"]{
+    --c1:#7CB4D2; --c2:#D4A95F; --c3:#B392C4; --c4:#6FB38C; --czero:#6A665E;
+    --band:rgba(124,180,210,.10); --gridc:#2C2D34;
+  }
+  figure.fig{margin:0; display:flex; flex-direction:column; gap:10px}
+  figcaption{font-size:13px; color:var(--muted); line-height:1.55; max-width:68ch}
+  figcaption b{color:var(--ink); font-weight:600}
+  svg.chart{width:100%; height:auto; display:block; overflow:visible}
+  svg.chart text{font-family:Karla,system-ui,sans-serif; fill:var(--body)}
+  svg.chart .lab{font-size:13px; fill:var(--ink); font-weight:500}
+  svg.chart .tick{font-size:11px; fill:var(--muted); font-variant-numeric:tabular-nums}
+  svg.chart .val{font-size:12.5px; fill:var(--ink); font-weight:600; font-variant-numeric:tabular-nums}
+  svg.chart .leg{font-size:12.5px; fill:var(--body)}
+  svg.chart .axlab{font-size:11.5px; fill:var(--muted); text-transform:uppercase; letter-spacing:.09em}
+  svg.chart .reflab{font-size:11px; fill:var(--muted)}
+  svg.chart .mid{text-anchor:middle} svg.chart .end{text-anchor:end}
+  svg.chart .grid{stroke:var(--gridc); stroke-width:1}
+  svg.chart .ref{stroke:var(--muted); stroke-width:1; stroke-dasharray:3 3}
+  svg.chart .diag{stroke:var(--czero); stroke-width:1; stroke-dasharray:4 4}
+  svg.chart .band{fill:var(--band)}
+  svg.chart .whisk{stroke:var(--ink); stroke-width:1.4; opacity:.65}
+  svg.chart .whisk.c1{stroke:var(--c1); opacity:1} svg.chart .whisk.czero{stroke:var(--czero); opacity:1}
+  svg.chart .bar{opacity:.92}
+  svg.chart .bar.c1{fill:var(--c1)} svg.chart .bar.c2{fill:var(--c2)}
+  svg.chart .bar.c3{fill:var(--c3)} svg.chart .bar.c4{fill:var(--c4)}
+  svg.chart .bar.czero{fill:var(--czero)}
+  svg.chart .dot.c1{fill:var(--c1)} svg.chart .dot.c2{fill:var(--c2)}
+  svg.chart .dot.c3{fill:var(--c3)} svg.chart .dot.c4{fill:var(--c4)}
+  svg.chart .dot.czero{fill:var(--czero)}
+  svg.chart .line{fill:none; stroke-width:2.2; stroke-linejoin:round}
+  svg.chart .line.c1{stroke:var(--c1)} svg.chart .line.c2{stroke:var(--c2)}
+  svg.chart .line.c3{stroke:var(--c3)} svg.chart .line.c4{stroke:var(--c4)}
+  svg.chart .line.czero{stroke:var(--czero); stroke-dasharray:5 3}
+  svg.chart .slope{stroke-width:2; fill:none}
+  svg.chart .slope.c3{stroke:var(--c3)} svg.chart .slope.c1{stroke:var(--c1)}
+  svg.chart .slope.c4{stroke:var(--c4)}
+  svg.chart .pt{opacity:.55}
+  svg.chart .pt.cq1{fill:var(--c4)} svg.chart .pt.cq2{fill:var(--bad)}
+  svg.chart .note.cq1{fill:var(--c4)} svg.chart .note.cq2{fill:var(--bad)}
+  svg.chart .pt.c1{fill:var(--c1)} svg.chart .pt.c2{fill:var(--c2)}
+  svg.chart .pt.c3{fill:var(--c3)} svg.chart .pt.c4{fill:var(--c4)}
+  .key{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:var(--muted)}
+  .key span{display:inline-flex; align-items:center; gap:7px}
+  .key i{width:13px; height:13px; border-radius:2px; display:inline-block}
+  details.meth{border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); padding-block:4px}
+  details.meth>summary{cursor:pointer; list-style:none; padding-block:12px; font-family:Karla,sans-serif;
+    font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent);
+    display:flex; align-items:center; gap:10px}
+  details.meth>summary::-webkit-details-marker{display:none}
+  details.meth>summary::after{content:"+"; margin-left:auto; font-size:17px; color:var(--muted)}
+  details.meth[open]>summary::after{content:"−"}
+  details.meth>summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  details.meth .sub{padding-bottom:18px}
+  svg.chart .leader{stroke:var(--muted); stroke-width:1; fill:none; opacity:.55}
+  svg.chart .val.sm{font-size:11.5px; font-weight:500; fill:var(--muted)}
+  svg.chart .note{font-size:12px; font-weight:600}
+  svg.chart .note.c4{fill:var(--c4)} svg.chart .note.c2{fill:var(--c2)}
+  svg.chart .note.sub{font-size:11px; font-weight:400; fill:var(--muted)}
+</style>
+
+<div class="wrap">
+
+  <header>
+    <p class="kicker">Benchmark &middot; part I of II</p>
+    <h1>Zero-shot prediction of <i class="sp">cis</i>-regulatory variant effects<br><span style="font-size:.66em;color:var(--muted)">Part I &middot; Direction of chromatin accessibility</span></h1>
+  </header>
+
+  <div class="abstract">
+    <h3>Summary</h3>
+    <p>We tested whether models can predict the <strong>direction</strong> of a single-nucleotide variant&rsquo;s effect on chromatin accessibility: does the alternate allele open the DNA or close it? Three models trained on experimental measurements (ChromBPNet, Borzoi, Enformer) and three general-purpose text models (Claude Sonnet&nbsp;5, Opus&nbsp;5, Fable&nbsp;5.1) were scored. The two DNA language models (Evo&nbsp;2, HyenaDNA) are not scored on this task, because the sign of their likelihood difference does not directly specify increased or decreased accessibility; they are evaluated in the companion report. All models were used zero-shot, with no training or calibration on these variants.</p>
+    <p>Performance is measured as <strong>AUROC</strong>: the probability that a model ranks a randomly chosen opening variant above a randomly chosen closing one, where 0.500 is chance and 1.000 is perfect.</p>
+    <p>Direction proved largely predictable. ChromBPNet scored highest at <strong>0.878</strong>, followed by Borzoi at 0.852 and Enformer at 0.819. Compared on the same variants, the difference between ChromBPNet and Borzoi is not statistically significant, and both score higher than Enformer. ChromBPNet and Borzoi are each averages of several trained models, whereas Enformer is a single model (&sect;3).</p>
+    <p>The clearest evidence that proximity to the measurement matters comes from within a single model: reading Enformer&rsquo;s prediction from a mismatched tissue instead of the matching one costs about 0.10 AUROC.</p>
+    <p>The companion report evaluates <a href="part2_reporter_magnitude.html">relative reporter-effect magnitude on a separate saturation-mutagenesis dataset</a>.</p>
+  </div>
+
+  <section>
+    <div class="shead"><span class="n">1</span><h2>The question</h2></div>
+    <p>Approximately 1 to 2% of the human genome encodes proteins. The remainder is heterogeneous rather than uniformly regulatory: it contains promoters and enhancers, but also introns, noncoding RNA genes, repetitive sequence and stretches with no characterised function. The subset that matters here is the <i class="sp">cis</i>-regulatory elements, the promoters and enhancers that influence which genes are transcribed and how strongly. Most variants that genome-wide association studies link to common disease fall in noncoding sequence, and establishing what one substitution does to one regulatory element remains a bottleneck in interpreting a human genome.</p>
+    <p>Inside the nucleus, DNA is wound around histone proteins and folded into a compact structure called chromatin. Many of the proteins that switch genes on and off, the transcription factors, preferentially bind accessible DNA, although some can bind DNA still wrapped around histones; the regions that control genes therefore tend to sit in open, accessible stretches. Chromatin accessibility is therefore a useful indicator of where regulation can happen. It is not proof of function, though: an open region is not necessarily active, and a change in how open it is does not necessarily change how much any gene is expressed.</p>
+    <p>Accessibility can be measured across the whole genome. In ATAC-seq, an enzyme that preferentially cuts and tags exposed DNA marks the open regions, and DNase-seq does the same with a different enzyme; sequencing the marked fragments maps which parts of the genome are open in a given cell type. A genetic variant whose two versions, or alleles, differ in how open the surrounding DNA is, is called a <strong>chromatin-accessibility quantitative trait locus</strong> (caQTL). This report asks about the direction of that difference: given the surrounding sequence, can a model tell which allele sits in more open chromatin?</p>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">2</span><h2>Data and design</h2></div>
+    <p>Ground truth comes from Tehranchi <i class="sp">et al.</i> <a href="#r1">[1]</a>. Accessibility was measured by pooled ATAC-seq on approximately 100 lymphoblastoid cell lines (LCLs, immortalised human B cells) per population, across ten populations. Post-ATAC allele frequencies were estimated from allele-specific read counts, while expected pre-ATAC frequencies were inferred from the individual genotypes using a regression-based pooling model; a significant difference between the two identifies the allele associated with increased accessibility. Reads were mapped with a modified WASP pipeline to control reference-allele mapping bias.</p>
+    <p>Because the comparison is made within each pool, direction is read from allelic imbalance rather than from a regression of accessibility on genotype across individuals. It remains a statistical estimate, and a tested variant may be in linkage with the causal one, so a label records the allele&rsquo;s association with accessibility rather than proof that this substitution is causal.</p>
+    <p>The benchmark comprises 600 variants: 300 in which the alternate allele increases accessibility and 300 in which it decreases it. All 600 are statistically supported caQTLs, each with significant allelic imbalance in at least 7 of the 10 population pools; replication across populations strengthens the evidence but does not exclude linkage. The task therefore asks which way a variant shifts accessibility, not whether it does. This balance sets chance performance at 0.500 for both accuracy and AUROC. Coordinates are on GRCh37 (hg19). Most variants (481, or 80%) lie in annotated regulatory chromatin states, 327 in enhancers and 154 in promoters; the remaining 119 fall in quiescent, CTCF-bound, Polycomb-repressed or transcribed states.</p>
+    <div class="box">
+      <h4>What a model is asked</h4>
+      <p>Each model receives the reference and alternate sequence for one variant and returns a signed score. The sign is the prediction: positive for a predicted increase in accessibility, negative for a decrease. For the supervised models the score is the difference between predicted signal on the two alleles. The text models instead receive a written description of the variant and return a predicted direction with a confidence score, in a fixed structured format.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">3</span><h2>Results</h2></div>
+    <figure class="fig">
+<svg viewBox="0 0 720 288" role="img" aria-label="bar chart" class="chart">
+<g class="ax">
+<line x1="168.0" y1="26" x2="168.0" y2="244" class="grid"/>
+<text x="168.0" y="262" class="tick mid">0.5</text>
+<line x1="277.8" y1="26" x2="277.8" y2="244" class="grid"/>
+<text x="277.8" y="262" class="tick mid">0.6</text>
+<line x1="387.6" y1="26" x2="387.6" y2="244" class="grid"/>
+<text x="387.6" y="262" class="tick mid">0.7</text>
+<line x1="497.3" y1="26" x2="497.3" y2="244" class="grid"/>
+<text x="497.3" y="262" class="tick mid">0.8</text>
+<line x1="607.1" y1="26" x2="607.1" y2="244" class="grid"/>
+<text x="607.1" y="262" class="tick mid">0.9</text>
+</g>
+<line x1="168.0" y1="20" x2="168.0" y2="244" class="ref"/>
+<text x="168.0" y="14" class="reflab mid">chance</text>
+<rect x="168.0" y="42.0" width="415.0" height="14" class="bar c1"/>
+<line x1="553.2" y1="49.0" x2="611.3" y2="49.0" class="whisk c1"/>
+<line x1="553.2" y1="44.5" x2="553.2" y2="53.5" class="whisk c1"/>
+<line x1="611.3" y1="44.5" x2="611.3" y2="53.5" class="whisk c1"/>
+<text x="158" y="53.0" class="lab end">ChromBPNet</text>
+<text x="670" y="53.0" class="val">0.878</text>
+<rect x="168.0" y="72.0" width="386.4" height="14" class="bar c1"/>
+<line x1="519.3" y1="79.0" x2="587.4" y2="79.0" class="whisk c1"/>
+<line x1="519.3" y1="74.5" x2="519.3" y2="83.5" class="whisk c1"/>
+<line x1="587.4" y1="74.5" x2="587.4" y2="83.5" class="whisk c1"/>
+<text x="158" y="83.0" class="lab end">Borzoi</text>
+<text x="670" y="83.0" class="val">0.852</text>
+<rect x="168.0" y="102.0" width="350.7" height="14" class="bar c1"/>
+<line x1="480.3" y1="109.0" x2="553.5" y2="109.0" class="whisk c1"/>
+<line x1="480.3" y1="104.5" x2="480.3" y2="113.5" class="whisk c1"/>
+<line x1="553.5" y1="104.5" x2="553.5" y2="113.5" class="whisk c1"/>
+<text x="158" y="113.0" class="lab end">Enformer</text>
+<text x="670" y="113.0" class="val">0.819</text>
+<rect x="168.0" y="132.0" width="133.8" height="14" class="bar c3"/>
+<line x1="254.2" y1="139.0" x2="348.9" y2="139.0" class="whisk c3"/>
+<line x1="254.2" y1="134.5" x2="254.2" y2="143.5" class="whisk c3"/>
+<line x1="348.9" y1="134.5" x2="348.9" y2="143.5" class="whisk c3"/>
+<text x="158" y="143.0" class="lab end">Fable 5.1</text>
+<text x="670" y="143.0" class="val">0.622</text>
+<rect x="168.0" y="162.0" width="88.4" height="14" class="bar c3"/>
+<line x1="212.5" y1="169.0" x2="298.5" y2="169.0" class="whisk c3"/>
+<line x1="212.5" y1="164.5" x2="212.5" y2="173.5" class="whisk c3"/>
+<line x1="298.5" y1="164.5" x2="298.5" y2="173.5" class="whisk c3"/>
+<text x="158" y="173.0" class="lab end">Sonnet 5</text>
+<text x="670" y="173.0" class="val">0.580</text>
+<rect x="168.0" y="192.0" width="38.3" height="14" class="bar c4"/>
+<line x1="168.0" y1="199.0" x2="259.9" y2="199.0" class="whisk c4"/>
+<line x1="168.0" y1="194.5" x2="168.0" y2="203.5" class="whisk c4"/>
+<line x1="259.9" y1="194.5" x2="259.9" y2="203.5" class="whisk c4"/>
+<text x="158" y="203.0" class="lab end">Motif control</text>
+<text x="670" y="203.0" class="val">0.535</text>
+<rect x="168.0" y="222.0" width="37.4" height="14" class="bar c3"/>
+<line x1="173.7" y1="229.0" x2="237.3" y2="229.0" class="whisk c3"/>
+<line x1="173.7" y1="224.5" x2="173.7" y2="233.5" class="whisk c3"/>
+<line x1="237.3" y1="224.5" x2="237.3" y2="233.5" class="whisk c3"/>
+<text x="158" y="233.0" class="lab end">Opus 5</text>
+<text x="670" y="233.0" class="val">0.534</text>
+</svg>
+<figcaption><b>Figure 1.</b> Ranking the direction of accessibility change. AUROC on the same 600 variants, with 95% bootstrap intervals; bars run from chance. Blue, models trained on experimental output; green, the motif control; purple, the text models.</figcaption>
+</figure>
+
+    <p>All three supervised models perform far better than chance. Each bar in Figure&nbsp;1 carries a 95% bootstrap confidence interval, which estimates the uncertainty in that score from resampling these 600 variants; it is not a prediction of performance on another dataset. These intervals show how precisely each model&rsquo;s own score is estimated, and so whether it is reliably above chance. They are not the right tool for comparing models with each other. All models were tested on the same 600 variants, so a variant that is difficult for one tends to be difficult for the others, and their scores rise and fall together. To compare two models, we therefore measure the gap between them directly, by repeatedly resampling the same variants for both and recomputing the difference (Figure&nbsp;2).</p>
+    <figure class="fig">
+<svg viewBox="0 0 720 182" role="img" aria-label="paired differences" class="chart">
+<g class="ax">
+<line x1="204.2" y1="26" x2="204.2" y2="136" class="grid"/>
+<text x="204.2" y="154" class="tick mid">−0.025</text>
+<line x1="294.9" y1="26" x2="294.9" y2="136" class="grid"/>
+<text x="294.9" y="154" class="tick mid">0</text>
+<line x1="385.7" y1="26" x2="385.7" y2="136" class="grid"/>
+<text x="385.7" y="154" class="tick mid">+0.025</text>
+<line x1="476.5" y1="26" x2="476.5" y2="136" class="grid"/>
+<text x="476.5" y="154" class="tick mid">+0.05</text>
+<line x1="567.2" y1="26" x2="567.2" y2="136" class="grid"/>
+<text x="567.2" y="154" class="tick mid">+0.075</text>
+<line x1="658.0" y1="26" x2="658.0" y2="136" class="grid"/>
+<text x="658.0" y="154" class="tick mid">+0.1</text>
+</g>
+<line x1="294.9" y1="14" x2="294.9" y2="136" class="ref"/>
+<text x="294.9" y="10" class="reflab mid">no difference</text>
+<line x1="283.3" y1="51.0" x2="492.4" y2="51.0" class="whisk czero"/>
+<line x1="283.3" y1="46.0" x2="283.3" y2="56.0" class="whisk czero"/>
+<line x1="492.4" y1="46.0" x2="492.4" y2="56.0" class="whisk czero"/>
+<circle cx="388.2" cy="51.0" r="5" class="dot czero"/>
+<text x="176" y="55.0" class="lab end">ChromBPNet − Borzoi</text>
+<text x="666" y="55.0" class="val">p = 0.078</text>
+<line x1="398.8" y1="85.0" x2="619.5" y2="85.0" class="whisk c1"/>
+<line x1="398.8" y1="80.0" x2="398.8" y2="90.0" class="whisk c1"/>
+<line x1="619.5" y1="80.0" x2="619.5" y2="90.0" class="whisk c1"/>
+<circle cx="507.3" cy="85.0" r="5" class="dot c1"/>
+<text x="176" y="89.0" class="lab end">ChromBPNet − Enformer</text>
+<text x="666" y="89.0" class="val">p < 0.001</text>
+<line x1="334.9" y1="119.0" x2="495.7" y2="119.0" class="whisk c1"/>
+<line x1="334.9" y1="114.0" x2="334.9" y2="124.0" class="whisk c1"/>
+<line x1="495.7" y1="114.0" x2="495.7" y2="124.0" class="whisk c1"/>
+<circle cx="414.0" cy="119.0" r="5" class="dot c1"/>
+<text x="176" y="123.0" class="lab end">Borzoi − Enformer</text>
+<text x="666" y="123.0" class="val">p = 0.002</text>
+</svg>
+<figcaption><b>Figure 2. Differences between models, measured on the same variants.</b> Each dot is the difference in AUROC between two models, with its 95% interval. Where the interval does not cross zero (blue), one model scores higher under this test. The difference between ChromBPNet and Borzoi is not significant; both score higher than Enformer.</figcaption>
+</figure>
+
+    <p>ChromBPNet predicts one assay in one cell type, the one the ground truth came from, while Borzoi and Enformer predict thousands of signals across many tissues. Despite this difference in scope, the difference between ChromBPNet and Borzoi is not statistically significant when each is used as published, as an average of several trained models: five cross-validation folds for ChromBPNet and four replicates for Borzoi. Enformer, a single model, trails both.</p>
+    <p>Averaging matters. Taken one at a time, ChromBPNet&rsquo;s five fold models score between 0.814 and 0.874 (mean 0.842) and Borzoi&rsquo;s four replicates between 0.827 and 0.842 (mean 0.834); averaging raises them by about 0.04 and 0.02 respectively. Part of Enformer&rsquo;s deficit may therefore reflect that it is a single model rather than anything about its design.</p>
+    <figure class="fig">
+<svg viewBox="0 0 720 412" role="img" aria-label="ROC curves" class="chart">
+<rect x="62.0" y="26.0" width="33.0" height="330" class="band"/>
+<g class="ax">
+<line x1="62.0" y1="356.0" x2="62.0" y2="26.0" class="grid"/>
+<line x1="62.0" y1="356.0" x2="392.0" y2="356.0" class="grid"/>
+<text x="62.0" y="374.0" class="tick mid">0</text>
+<text x="53.0" y="360.0" class="tick end">0</text>
+<line x1="144.5" y1="356.0" x2="144.5" y2="26.0" class="grid"/>
+<line x1="62.0" y1="273.5" x2="392.0" y2="273.5" class="grid"/>
+<text x="144.5" y="374.0" class="tick mid">0.25</text>
+<text x="53.0" y="277.5" class="tick end">0.25</text>
+<line x1="227.0" y1="356.0" x2="227.0" y2="26.0" class="grid"/>
+<line x1="62.0" y1="191.0" x2="392.0" y2="191.0" class="grid"/>
+<text x="227.0" y="374.0" class="tick mid">0.5</text>
+<text x="53.0" y="195.0" class="tick end">0.5</text>
+<line x1="309.5" y1="356.0" x2="309.5" y2="26.0" class="grid"/>
+<line x1="62.0" y1="108.5" x2="392.0" y2="108.5" class="grid"/>
+<text x="309.5" y="374.0" class="tick mid">0.75</text>
+<text x="53.0" y="112.5" class="tick end">0.75</text>
+<line x1="392.0" y1="356.0" x2="392.0" y2="26.0" class="grid"/>
+<line x1="62.0" y1="26.0" x2="392.0" y2="26.0" class="grid"/>
+<text x="392.0" y="374.0" class="tick mid">1</text>
+<text x="53.0" y="30.0" class="tick end">1</text>
+</g>
+<line x1="62.0" y1="356.0" x2="392.0" y2="26.0" class="diag"/>
+<text x="227.0" y="396.0" class="axlab mid">False-positive rate</text>
+<text transform="translate(22.0,191.0) rotate(-90)" class="axlab mid">True-positive rate</text>
+<text x="102.0" y="41.0" class="reflab">FPR &#8804; 0.10</text>
+<path d="M62.0,356.0 L62.0,354.9 L62.0,269.1 L63.1,255.9 L64.2,255.9 L65.3,237.2 L65.3,225.1 L66.4,191.0 L68.6,191.0 L69.7,184.4 L69.7,167.9 L70.8,167.9 L71.9,165.7 L71.9,163.5 L73.0,161.3 L75.2,161.3 L77.4,156.9 L77.4,155.8 L79.6,148.1 L81.8,148.1 L85.1,140.4 L85.1,138.2 L86.2,138.2 L89.5,136.0 L89.5,133.8 L90.6,131.6 L92.8,131.6 L93.9,129.4 L93.9,128.3 L95.0,126.1 L96.1,126.1 L97.2,125.0 L97.2,122.8 L98.3,122.8 L99.4,121.7 L99.4,120.6 L100.5,118.4 L101.6,118.4 L104.9,116.2 L104.9,114.0 L108.2,109.6 L109.3,109.6 L110.4,108.5 L110.4,105.2 L113.7,105.2 L114.8,101.9 L114.8,100.8 L117.0,99.7 L119.2,99.7 L121.4,98.6 L121.4,97.5 L128.0,96.4 L129.1,96.4 L131.3,94.2 L131.3,93.1 L134.6,93.1 L135.7,92.0 L135.7,90.9 L137.9,88.7 L147.8,88.7 L151.1,87.6 L151.1,86.5 L154.4,85.4 L156.6,85.4 L157.7,84.3 L157.7,83.2 L161.0,83.2 L165.4,82.1 L165.4,81.0 L170.9,78.8 L173.1,78.8 L179.7,77.7 L179.7,76.6 L180.8,73.3 L184.1,73.3 L186.3,72.2 L186.3,71.1 L187.4,71.1 L197.3,70.0 L197.3,68.9 L200.6,67.8 L201.7,67.8 L202.8,66.7 L202.8,65.6 L210.5,63.4 L212.7,63.4 L216.0,61.2 L216.0,59.0 L218.2,59.0 L225.9,57.9 L225.9,55.7 L229.2,54.6 L231.4,54.6 L233.6,53.5 L233.6,52.4 L238.0,51.3 L241.3,51.3 L246.8,48.0 L246.8,46.9 L247.9,46.9 L249.0,45.8 L249.0,43.6 L255.6,42.5 L262.2,42.5 L268.8,40.3 L268.8,38.1 L271.0,37.0 L273.2,37.0 L274.3,35.9 L274.3,34.8 L275.4,34.8 L276.5,32.6 L276.5,31.5 L277.6,30.4 L282.0,30.4 L295.2,29.3 L295.2,28.2 L302.9,27.1 L324.9,27.1 L392.0,26.0" class="line c1"/>
+<line x1="414" y1="48" x2="436" y2="48" class="line c1"/>
+<text x="444" y="52" class="leg">ChromBPNet  0.878</text>
+<path d="M62.0,356.0 L62.0,354.9 L62.0,324.1 L63.1,324.1 L63.1,321.9 L64.2,321.9 L64.2,320.8 L65.3,305.4 L66.4,305.4 L66.4,304.3 L67.5,304.3 L67.5,290.0 L68.6,290.0 L69.7,287.8 L69.7,274.6 L71.9,274.6 L71.9,273.5 L73.0,273.5 L73.0,268.0 L74.1,260.3 L75.2,260.3 L75.2,259.2 L76.3,259.2 L76.3,257.0 L77.4,257.0 L78.5,252.6 L78.5,237.2 L79.6,237.2 L79.6,236.1 L80.7,236.1 L80.7,235.0 L82.9,230.6 L86.2,230.6 L86.2,221.8 L87.3,221.8 L87.3,198.7 L88.4,198.7 L89.5,194.3 L89.5,188.8 L90.6,188.8 L90.6,186.6 L91.7,186.6 L91.7,178.9 L92.8,177.8 L93.9,177.8 L93.9,173.4 L95.0,173.4 L95.0,172.3 L97.2,172.3 L98.3,169.0 L98.3,165.7 L99.4,165.7 L99.4,164.6 L100.5,164.6 L100.5,163.5 L101.6,163.5 L102.7,161.3 L102.7,156.9 L103.8,156.9 L103.8,150.3 L104.9,150.3 L104.9,147.0 L106.0,144.8 L107.1,144.8 L107.1,143.7 L108.2,143.7 L108.2,141.5 L109.3,141.5 L110.4,139.3 L110.4,137.1 L114.8,137.1 L114.8,128.3 L115.9,128.3 L115.9,127.2 L118.1,121.7 L119.2,121.7 L119.2,119.5 L120.3,119.5 L120.3,118.4 L122.5,118.4 L123.6,109.6 L123.6,106.3 L130.2,106.3 L130.2,105.2 L131.3,105.2 L131.3,104.1 L132.4,103.0 L134.6,103.0 L134.6,101.9 L135.7,101.9 L135.7,98.6 L136.8,98.6 L137.9,96.4 L137.9,90.9 L140.1,90.9 L140.1,85.4 L142.3,85.4 L142.3,84.3 L143.4,83.2 L146.7,83.2 L146.7,82.1 L147.8,82.1 L147.8,78.8 L148.9,78.8 L150.0,72.2 L150.0,71.1 L154.4,71.1 L154.4,70.0 L155.5,70.0 L155.5,67.8 L156.6,67.8 L164.3,64.5 L164.3,63.4 L169.8,63.4 L169.8,60.1 L172.0,60.1 L172.0,59.0 L176.4,56.8 L177.5,56.8 L177.5,55.7 L178.6,55.7 L178.6,54.6 L181.9,54.6 L191.8,53.5 L191.8,52.4 L194.0,52.4 L194.0,51.3 L195.1,51.3 L195.1,49.1 L210.5,48.0 L213.8,48.0 L213.8,45.8 L220.4,45.8 L220.4,44.7 L223.7,44.7 L232.5,43.6 L232.5,42.5 L233.6,42.5 L233.6,41.4 L236.9,41.4 L236.9,40.3 L273.2,39.2 L286.4,39.2 L286.4,38.1 L290.8,38.1 L290.8,37.0 L291.9,37.0 L311.7,35.9 L311.7,34.8 L326.0,34.8 L326.0,31.5 L329.3,31.5 L329.3,30.4 L338.1,29.3 L365.6,29.3 L365.6,28.2 L367.8,28.2 L367.8,27.1 L378.8,27.1 L392.0,26.0" class="line c2"/>
+<line x1="414" y1="74" x2="436" y2="74" class="line c2"/>
+<text x="444" y="78" class="leg">Borzoi  0.852</text>
+<path d="M62.0,356.0 L62.0,354.9 L63.1,345.0 L64.2,332.9 L65.3,326.3 L65.3,323.0 L66.4,321.9 L67.5,308.7 L68.6,307.6 L69.7,305.4 L70.8,305.4 L71.9,275.7 L73.0,268.0 L74.1,264.7 L75.2,262.5 L75.2,260.3 L76.3,254.8 L77.4,252.6 L78.5,248.2 L79.6,238.3 L82.9,238.3 L84.0,236.1 L87.3,233.9 L88.4,227.3 L88.4,220.7 L89.5,219.6 L91.7,218.5 L92.8,211.9 L93.9,195.4 L95.0,195.4 L96.1,188.8 L99.4,186.6 L100.5,185.5 L101.6,184.4 L101.6,181.1 L102.7,180.0 L103.8,173.4 L104.9,172.3 L106.0,169.0 L108.2,169.0 L109.3,166.8 L110.4,164.6 L111.5,160.2 L111.5,156.9 L112.6,150.3 L113.7,149.2 L114.8,148.1 L115.9,145.9 L118.1,145.9 L120.3,144.8 L122.5,141.5 L123.6,139.3 L126.9,137.1 L126.9,134.9 L128.0,133.8 L131.3,132.7 L132.4,131.6 L133.5,126.1 L135.7,126.1 L136.8,125.0 L137.9,121.7 L139.0,116.2 L139.0,114.0 L140.1,112.9 L143.4,111.8 L144.5,101.9 L145.6,100.8 L146.7,100.8 L148.9,98.6 L151.1,94.2 L152.2,93.1 L159.9,92.0 L159.9,90.9 L161.0,88.7 L165.4,87.6 L167.6,85.4 L169.8,84.3 L170.9,84.3 L172.0,83.2 L176.4,81.0 L177.5,79.9 L177.5,76.6 L179.7,75.5 L181.9,73.3 L183.0,70.0 L192.9,66.7 L197.3,66.7 L199.5,64.5 L200.6,62.3 L201.7,60.1 L202.8,59.0 L202.8,57.9 L205.0,56.8 L216.0,55.7 L217.1,53.5 L222.6,52.4 L224.8,52.4 L225.9,51.3 L246.8,50.2 L263.3,49.1 L263.3,48.0 L266.6,46.9 L273.2,45.8 L287.5,43.6 L299.6,41.4 L301.8,41.4 L304.0,40.3 L305.1,38.1 L308.4,37.0 L313.9,35.9 L313.9,34.8 L321.6,33.7 L322.7,32.6 L330.4,31.5 L335.9,30.4 L338.1,30.4 L340.3,29.3 L375.5,28.2 L378.8,27.1 L392.0,26.0" class="line c3"/>
+<line x1="414" y1="100" x2="436" y2="100" class="line c3"/>
+<text x="444" y="104" class="leg">Enformer  0.819</text>
+<path d="M62.0,356.0 L63.1,350.5 L98.3,319.7 L109.3,314.2 L110.4,308.7 L113.7,306.5 L114.8,301.0 L114.8,297.7 L115.9,296.6 L118.1,295.5 L120.3,293.3 L120.3,288.9 L120.3,283.4 L123.6,283.4 L124.7,282.3 L126.9,281.2 L126.9,279.0 L131.3,277.9 L131.3,271.3 L131.3,268.0 L135.7,266.9 L139.0,265.8 L142.3,263.6 L144.5,258.1 L148.9,258.1 L151.1,255.9 L151.1,248.2 L153.3,246.0 L156.6,239.4 L159.9,235.0 L159.9,231.7 L161.0,228.4 L162.1,228.4 L166.5,227.3 L167.6,226.2 L170.9,222.9 L172.0,221.8 L173.1,217.4 L174.2,216.3 L175.3,215.2 L175.3,214.1 L177.5,210.8 L180.8,209.7 L181.9,207.5 L184.1,206.4 L187.4,205.3 L188.5,204.2 L191.8,203.1 L191.8,199.8 L192.9,197.6 L194.0,196.5 L196.2,195.4 L197.3,192.1 L198.4,191.0 L198.4,185.5 L199.5,184.4 L200.6,184.4 L202.8,183.3 L205.0,176.7 L206.1,175.6 L207.2,174.5 L210.5,172.3 L211.6,171.2 L222.6,170.1 L222.6,169.0 L223.7,167.9 L224.8,166.8 L225.9,165.7 L228.1,162.4 L230.3,161.3 L231.4,159.1 L232.5,158.0 L233.6,158.0 L234.7,154.7 L238.0,153.6 L243.5,153.6 L245.7,151.4 L246.8,150.3 L250.1,148.1 L256.7,148.1 L256.7,143.7 L257.8,142.6 L258.9,141.5 L261.1,140.4 L264.4,138.2 L266.6,137.1 L267.7,136.0 L272.1,134.9 L274.3,134.9 L276.5,133.8 L279.8,132.7 L280.9,131.6 L282.0,130.5 L283.1,128.3 L287.5,127.2 L287.5,123.9 L287.5,118.4 L289.7,117.3 L290.8,116.2 L294.1,114.0 L296.3,109.6 L299.6,108.5 L307.3,108.5 L310.6,107.4 L310.6,106.3 L310.6,101.9 L318.3,97.5 L319.4,96.4 L319.4,89.8 L323.8,88.7 L329.3,88.7 L330.4,86.5 L330.4,84.3 L332.6,82.1 L334.8,79.9 L337.0,78.8 L340.3,77.7 L344.7,75.5 L361.2,61.2 L392.0,26.0" class="line czero"/>
+<line x1="414" y1="126" x2="436" y2="126" class="line czero"/>
+<text x="444" y="130" class="leg">Motif control  0.535</text>
+</svg>
+<figcaption><b>Figure 3.</b> Where the separation happens. The shaded strip is the screening regime, false-positive rate at or below 0.10. ChromBPNet&rsquo;s normalised partial area there is 0.582 (95% CI 0.511&ndash;0.658), against 0.328 (0.239&ndash;0.429) for Borzoi and 0.289 (0.212&ndash;0.385) for Enformer, where a random ranking gives 0.050.</figcaption>
+</figure>
+
+    <p>AUPRC gives the same ordering (0.897, 0.838 and 0.804). Where ChromBPNet does stand apart is at the strictest thresholds (Figure&nbsp;3): among the variants it ranks most confidently, it recovers more true openings before admitting false ones (paired difference from Borzoi in partial AUROC +0.25, 95% CI 0.15&ndash;0.35).</p>
+    <div class="tbl">
+      <table>
+        <caption>n&nbsp;=&nbsp;600 (300 increase / 300 decrease). Each cell gives the value above its 95% bootstrap percentile interval. Because the classes are balanced, the no-skill value is 0.500 for all three measures. AUROC and AUPRC score the full ranking; accuracy scores only the calls made at each model's own threshold. The motif control is a position-weight-matrix scan over JASPAR2024 vertebrate matrices <a href="#r7">[7]</a>. For the text models, AUROC and AUPRC use the stated confidence signed by the predicted direction. Sonnet&nbsp;5 answered &ldquo;decrease&rdquo; for every variant, so its accuracy of 0.500 reflects the class balance, and its AUROC above 0.500 comes from its confidence values alone.</caption>
+        <thead><tr><th>Predictor</th><th class="r">AUROC</th><th class="r">AUPRC</th><th class="r">Accuracy</th></tr></thead>
+        <tbody>
+          <tr><td><strong>ChromBPNet</strong></td><td class="r" style="color:var(--good)"><span class="v">0.878</span><br><span class="ci">0.849&ndash;0.904</span></td><td class="r"><span class="v">0.897</span><br><span class="ci">0.868&ndash;0.921</span></td><td class="r"><span class="v">0.777</span><br><span class="ci">0.742&ndash;0.810</span></td></tr>
+          <tr><td>Borzoi</td><td class="r"><span class="v">0.852</span><br><span class="ci">0.820&ndash;0.882</span></td><td class="r"><span class="v">0.838</span><br><span class="ci">0.795&ndash;0.879</span></td><td class="r"><span class="v">0.792</span><br><span class="ci">0.758&ndash;0.823</span></td></tr>
+          <tr><td>Enformer</td><td class="r"><span class="v">0.819</span><br><span class="ci">0.782&ndash;0.853</span></td><td class="r"><span class="v">0.804</span><br><span class="ci">0.757&ndash;0.849</span></td><td class="r"><span class="v">0.748</span><br><span class="ci">0.713&ndash;0.783</span></td></tr>
+          <tr class="rule-top"><td>Motif-disruption control</td><td class="r"><span class="v">0.535</span><br><span class="ci">0.489&ndash;0.580</span></td><td class="r"><span class="v">0.529</span><br><span class="ci">0.475&ndash;0.586</span></td><td class="r"><span class="v">0.558</span><br><span class="ci">0.520&ndash;0.598</span></td></tr>
+          <tr><td>Claude Fable&nbsp;5.1</td><td class="r"><span class="v">0.622</span><br><span class="ci">0.577&ndash;0.665</span></td><td class="r"><span class="v">0.620</span><br><span class="ci">0.569&ndash;0.672</span></td><td class="r"><span class="v">0.585</span><br><span class="ci">0.545&ndash;0.623</span></td></tr>
+          <tr><td>Claude Sonnet&nbsp;5</td><td class="r"><span class="v">0.580</span><br><span class="ci">0.542&ndash;0.619</span></td><td class="r"><span class="v">0.547</span><br><span class="ci">0.498&ndash;0.595</span></td><td class="r"><span class="v">0.500</span><br><span class="ci">0.458&ndash;0.540</span></td></tr>
+          <tr><td>Claude Opus&nbsp;5</td><td class="r"><span class="v">0.534</span><br><span class="ci">0.505&ndash;0.564</span></td><td class="r"><span class="v">0.525</span><br><span class="ci">0.483&ndash;0.571</span></td><td class="r"><span class="v">0.520</span><br><span class="ci">0.480&ndash;0.562</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>A step towards detection</h4>
+    <p>This benchmark asks which way a statistically supported caQTL pushes accessibility, not whether a variant has any effect. The source study releases only significant variants, so a true detection test cannot be built from it. As a partial substitute, we compared 500 caQTLs replicated in at least 8 of the 10 population pools with 500 significant in only one, excluding the benchmark variants. ChromBPNet&rsquo;s predicted effect size separates the two groups modestly (AUROC 0.622, 95% CI 0.587&ndash;0.657; 0.623 when scored only on chromosomes it never trained on), whereas conservation (phyloP) does not (0.511, 0.475&ndash;0.547). A weakly replicated caQTL still has an effect, and replication also depends on allele frequency and sequencing depth, which were not controlled. The result shows that ChromBPNet&rsquo;s predictions discriminate between strongly and weakly replicated caQTLs. Because frequency and depth were not controlled, it does not establish that the model predicts effect strength, nor that it can detect which variants have an effect at all.</p>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">4</span><h2>Is the advantage really the cell type?</h2></div>
+    <p>The claim in question is that proximity to the assay and cell type, rather than architecture, accounts for the advantage. That cannot be tested by comparing different models, since they differ in many ways at once. It can be tested within one model, by changing only which tissue&rsquo;s readout the prediction comes from.</p>
+      <p>Enformer predicts thousands of measurements at once, one for each assay and tissue in its training data, so a single forward pass can be read out through different tissues. We re-scored the identical 600 variants three times, changing only which tissue&rsquo;s accessibility tracks the prediction is taken from. Same weights and input sequences; only the readout tracks change. Track groups also differ in assay composition and data quality, so equalising their number (below) addresses track count but not every track-related difference.</p>
+      <div class="tbl">
+        <table>
+          <caption>Enformer on the same 600 variants, varying only the readout tissue. The ground truth is measured in lymphoblastoid cells, so brain and liver are deliberate mismatches.</caption>
+          <thead><tr><th>Readout tissue</th><th class="r">Tracks</th><th class="r">AUROC</th><th class="r">95% CI</th><th class="r">Accuracy</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Lymphoblastoid (matched)</strong></td><td class="r v">10</td><td class="r v" style="color:var(--good)">0.819</td><td class="r ci">0.782&ndash;0.853</td><td class="r v">0.748</td></tr>
+            <tr><td>Brain (mismatched)</td><td class="r v">43</td><td class="r v">0.715</td><td class="r ci">0.672&ndash;0.756</td><td class="r v">0.682</td></tr>
+            <tr><td>Liver (mismatched)</td><td class="r v">8</td><td class="r v">0.713</td><td class="r ci">0.671&ndash;0.752</td><td class="r v">0.672</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Matching the tissue is worth roughly <strong>0.10 AUROC</strong>. Because all three readouts score identical variants, the comparison is made by resampling the paired difference, as for the model comparison in Figure&nbsp;2, rather than by asking whether the separate intervals overlap. With 10,000 paired resamples, lymphoblastoid exceeds brain by <strong>0.105</strong> (95% CI 0.073&ndash;0.137) and liver by <strong>0.106</strong> (0.074&ndash;0.139), with no resample favouring the mismatched tissue (<i class="sp">p</i>&nbsp;&lt;&nbsp;0.001; differences use unrounded AUROCs), while the difference between brain and liver is not significant (0.001; &minus;0.030 to 0.033). Within a single model, with weights held constant, the matched readout performs better.</p>
+      <p>One confound is worth ruling out: the three tissues are not represented by equal numbers of tracks, so the comparison could be measuring how much signal is averaged rather than whether the tissue matches. Brain is read from <strong>43</strong> tracks, the matched lymphoblastoid readout from <strong>10</strong> and liver from <strong>8</strong>, and brain and liver score the same despite a five-fold difference in track count. To test this directly, all three tissues were re-scored with six tracks each, drawing 2,000 random six-track subsets for brain and liver. The matched readout scores 0.830, and no brain or liver subset reaches it (brain 0.684&ndash;0.730, liver 0.700&ndash;0.725 across subsets). The paired advantage of the matched tissue remains about 0.12 AUROC (95% CI 0.08&ndash;0.17 against brain, 0.08&ndash;0.16 against liver), so track count alone does not explain the effect.</p>
+      <p>The mismatched readouts remain far above chance at 0.713 and 0.715, which is the other half of the story. Much of what this model contributes does not depend on reading the right tissue, consistent with a substitution that disrupts a strong binding motif tending to close chromatin wherever that motif is used. The experiment establishes that matching the tissue is worth about 0.10 AUROC on this task; it does not license partitioning performance into a tissue-general share plus a tissue-specific remainder, since the two are not separable components of a single quantity and the mismatched readouts are themselves informative about the matched one.</p>
+    <figure class="fig">
+<svg viewBox="0 0 720 168" role="img" aria-label="bar chart" class="chart">
+<g class="ax">
+<line x1="168.0" y1="26" x2="168.0" y2="124" class="grid"/>
+<text x="168.0" y="142" class="tick mid">0.5</text>
+<line x1="291.5" y1="26" x2="291.5" y2="124" class="grid"/>
+<text x="291.5" y="142" class="tick mid">0.6</text>
+<line x1="415.0" y1="26" x2="415.0" y2="124" class="grid"/>
+<text x="415.0" y="142" class="tick mid">0.7</text>
+<line x1="538.5" y1="26" x2="538.5" y2="124" class="grid"/>
+<text x="538.5" y="142" class="tick mid">0.8</text>
+<line x1="662.0" y1="26" x2="662.0" y2="124" class="grid"/>
+<text x="662.0" y="142" class="tick mid">0.9</text>
+</g>
+<line x1="168.0" y1="20" x2="168.0" y2="124" class="ref"/>
+<text x="168.0" y="14" class="reflab mid">chance</text>
+<rect x="168.0" y="42.0" width="394.5" height="14" class="bar c1"/>
+<line x1="519.7" y1="49.0" x2="603.8" y2="49.0" class="whisk c1"/>
+<line x1="519.7" y1="44.5" x2="519.7" y2="53.5" class="whisk c1"/>
+<line x1="603.8" y1="44.5" x2="603.8" y2="53.5" class="whisk c1"/>
+<text x="158" y="53.0" class="lab end">Lymphoblastoid</text>
+<text x="670" y="53.0" class="val">0.819</text>
+<rect x="168.0" y="72.0" width="265.1" height="14" class="bar czero"/>
+<line x1="381.3" y1="79.0" x2="483.2" y2="79.0" class="whisk czero"/>
+<line x1="381.3" y1="74.5" x2="381.3" y2="83.5" class="whisk czero"/>
+<line x1="483.2" y1="74.5" x2="483.2" y2="83.5" class="whisk czero"/>
+<text x="158" y="83.0" class="lab end">Brain</text>
+<text x="670" y="83.0" class="val">0.715</text>
+<rect x="168.0" y="102.0" width="263.6" height="14" class="bar czero"/>
+<line x1="380.2" y1="109.0" x2="482.3" y2="109.0" class="whisk czero"/>
+<line x1="380.2" y1="104.5" x2="380.2" y2="113.5" class="whisk czero"/>
+<line x1="482.3" y1="104.5" x2="482.3" y2="113.5" class="whisk czero"/>
+<text x="158" y="113.0" class="lab end">Liver</text>
+<text x="670" y="113.0" class="val">0.713</text>
+</svg>
+<figcaption><b>Figure 4.</b> One model, three readout tissues. Enformer re-scored on the same variants with weights and input fixed, changing only which tissue&rsquo;s tracks are read. Ground truth is lymphoblastoid, so brain and liver are deliberate mismatches. Paired on identical variants, reading the wrong tissue costs about 0.10 AUROC (95% CI 0.07&ndash;0.14 for either mismatch).</figcaption>
+</figure>
+  </section>
+
+
+
+  <section>
+    <div class="shead"><span class="n">5</span><h2>Models and scoring</h2></div>
+    <details class="meth"><summary>Checkpoints, scoring and metric definitions</summary>
+    <div class="sub">
+      <h4>The three model families</h4>
+      <p>The eight models fall into three families. Family membership tracks the results here more closely than parameter count does, though with eight models and two tasks that is an observation rather than a tested claim.</p>
+      <div class="tbl">
+        <table>
+          <caption>All run zero-shot. The five sequence models ran on rented GPUs from published weights; the three text models were accessed through Anthropic&rsquo;s API. Licences for the five sequence models were reviewed in October 2026 for the uses made here; this is our reading of the published terms, not a legal opinion, and terms for code, weights and outputs can differ. SpliceAI was excluded on licence grounds. AlphaGenome was not used because, at the time of the runs, the access route available to us carried terms restricting commercial use; commercial access is now offered through Google Cloud under separate terms, which we did not assess.</caption>
+          <thead><tr><th>Model</th><th>Family</th><th>Trained to predict</th></tr></thead>
+          <tbody>
+            <tr><td>ChromBPNet <a href="#r2">[2]</a></td><td>Supervised</td><td>Base-resolution ATAC signal, one cell type</td></tr>
+            <tr><td>Borzoi <a href="#r3">[3]</a></td><td>Supervised</td><td>7,611 tracks: RNA-seq, CAGE (cap analysis of gene expression), DNase, ATAC-seq, ChIP-seq (chromatin immunoprecipitation)</td></tr>
+            <tr><td>Enformer <a href="#r4">[4]</a></td><td>Supervised</td><td>5,313 CAGE, DNase/ATAC and ChIP-seq tracks</td></tr>
+            <tr><td>Evo 2, 7B <a href="#r5">[5]</a></td><td>Self-supervised</td><td>The next DNA token</td></tr>
+            <tr><td>HyenaDNA <a href="#r6">[6]</a></td><td>Self-supervised</td><td>The next DNA base</td></tr>
+            <tr class="rule-top"><td>Claude Sonnet&nbsp;5, Opus&nbsp;5, Fable&nbsp;5.1</td><td>Text</td><td>The next token</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Supervised</strong> models were trained on experimental output, so you can ask them what signal a sequence produces and diff the two alleles. <strong>Self-supervised</strong> models know only sequence; all you can ask is how surprising a string of DNA looks, which carries no assay, no tissue and no direction. That is a property of the scoring method rather than of the architectures: a likelihood difference is signed, but its sign does not directly specify increased or decreased regulatory activity, and this is why the DNA language models here are scored on magnitude alone. Other scoring schemes, or fine-tuning on labelled data, could give these same models a directional output; we did not test any.</p>
+      <p>The three <strong>text</strong> models do not process DNA as a sequence model does: they receive the variant, including 201&nbsp;bp of sequence, as text in a prompt and answer through a schema-constrained tool call. They are a reference point, not a like-for-like comparison.</p>
+
+      <h4>Scoring, and what each number means</h4>
+      <div class="tbl">
+        <table>
+          <caption>What each quantity means in practice, and what value corresponds to no skill at all.</caption>
+          <thead><tr><th>Measure</th><th>What it means operationally</th><th class="r">No skill</th><th class="r">Perfect</th></tr></thead>
+          <tbody>
+            <tr><td><strong>AUROC</strong><br><span class="q">area under the receiver-operating-characteristic curve</span></td><td>Pick one variant that truly opens the DNA and one that truly closes it, at random. AUROC is the probability the model ranks them the right way round.</td><td class="r v">0.500</td><td class="r v">1.000</td></tr>
+            <tr><td><strong>AUPRC</strong><br><span class="q">area under the precision&ndash;recall curve, also called average precision</span></td><td>Read down the model&rsquo;s ranked list, starting with the variant it is most confident opens the DNA. At each position, note what fraction of the calls made so far are correct. AUPRC is the average of those fractions. It differs from AUROC in ignoring correct negatives entirely, so it reflects precision across the whole range of recall rather than discrimination overall, and it is most sensitive where a model is most confident. The value reported here is average precision, the recall-weighted mean of the precision at each threshold, which is not identical to the trapezoidal area under an interpolated precision&ndash;recall curve. Its no-skill value is the fraction of the set that is positive, which on a balanced set like this one is 0.500.</td><td class="r v">0.500</td><td class="r v">1.000</td></tr>
+            <tr><td><strong>Accuracy</strong></td><td>The fraction of variants given the correct label, at the model&rsquo;s own decision threshold.</td><td class="r v">0.500</td><td class="r v">1.000</td></tr>
+            <tr><td><strong>Partial AUROC</strong><br><span class="q">at false-positive rate &le; 0.10, normalised</span></td><td>The area under the receiver-operating-characteristic curve between false-positive rates of 0 and 0.10, divided by 0.10 so that the maximum is 1. This restricts attention to the strict region in which few false positives are tolerated, which is where a screening decision operates. Note the no-skill value: a random ranking traces the diagonal, enclosing an area of 0.5&nbsp;&times;&nbsp;0.10&sup2;&nbsp;=&nbsp;0.005, which divided by 0.10 gives 0.050. This is <em>not</em> the McClish-standardised partial area, which rescales the same quantity so that no skill reads 0.500; the two conventions are not comparable and the values below use the first.</td><td class="r v">0.050</td><td class="r v">1.000</td></tr>
+            <tr><td><strong>95% confidence interval</strong></td><td>An estimate of the uncertainty in a performance statistic, obtained by resampling the items with replacement. It reflects sampling variation among these items under the resampling assumptions; it is not a prediction of performance on other datasets.</td><td class="r v">n/a</td><td class="r v">n/a</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Zero-shot</strong> is the other term worth stating plainly: no model was trained, fine-tuned or calibrated on either task. Each was given the sequence (or, for the text models, a description of the variant) and its existing weights were used unchanged. These numbers therefore describe the models as shipped. They are not guaranteed lower bounds on what the same architectures could achieve: fine-tuning or recalibration might raise them, might leave them unchanged, and might reorder them, and none of that was tested.</p>
+      <p>This task is a binary question and is reported as AUROC, AUPRC and accuracy, with the partial area at low false-positive rate as the screening-regime measure.</p>
+
+      <p>Bootstrap intervals are 95% percentile intervals from 4,000 resamples of the variants, and 10,000 resamples for the paired differences in Figure&nbsp;2. Each supervised model&rsquo;s AUROC differs from chance by a one-sided Mann&ndash;Whitney U test (normal approximation; <i class="sp">p</i>&nbsp;&le;&nbsp;10<sup>&minus;41</sup>). Paired-bootstrap <i class="sp">p</i>-values are two-sided, computed as twice the smaller fraction of resampled differences on either side of zero; with 10,000 resamples the smallest resolvable value is about 10<sup>&minus;4</sup>, so smaller values are reported as <i class="sp">p</i>&nbsp;&lt;&nbsp;0.001. Variants in the same region or linkage block may not be independent, so the main comparisons were repeated resampling whole chromosomes instead of variants; the conclusions are unchanged (ChromBPNet &minus; Borzoi +0.026, 95% CI &minus;0.008 to 0.058; ChromBPNet &minus; Enformer 0.029 to 0.086; Borzoi &minus; Enformer 0.010 to 0.059; matched tissue minus brain 0.074 to 0.135, minus liver 0.070 to 0.143). No correction for multiple comparisons is applied, so all significance statements are nominal.</p>
+
+      <h4>What was actually run</h4>
+      <p>The figures above depend on choices that are easy to leave implicit, so they are stated here. Both tasks run the published weights unchanged, on rented GPUs for the five sequence models and through Anthropic&rsquo;s API for the three text models.</p>
+      <div class="tbl">
+        <table class="wide fixed">
+          <colgroup><col style="width:15%"><col style="width:31%"><col style="width:16%"><col style="width:38%"></colgroup>
+          <caption>Checkpoints and allele scoring. Exact formulas follow the table. Window is the input context supplied to the model in base pairs, centred on the variant.</caption>
+          <thead><tr><th>Model</th><th>Checkpoint</th><th class="r">Window</th><th>Allele score</th></tr></thead>
+          <tbody>
+            <tr><td>ChromBPNet</td><td><code>ENCFF142IOR</code>, ENCODE GM12878 ATAC bundle, bias-corrected model, 5 folds averaged</td><td class="r n">2,114&nbsp;bp</td><td>difference in predicted log total counts (natural log), alternate minus reference, after averaging each allele&rsquo;s log counts across the five folds</td></tr>
+            <tr><td>Borzoi</td><td><code>johahi/borzoi-replicate-{0&ndash;3}</code>, 4 replicates averaged</td><td class="r n">524,288&nbsp;bp</td><td>change in predicted signal, averaged over the variant&rsquo;s 32&nbsp;bp output bin and one bin either side, then over tracks: the 6 lymphoblastoid DNase and ATAC tracks for direction, all 3,725 RNA, CAGE, DNase and ATAC tracks (absolute change) for magnitude; raw outputs, forward strand, replicates averaged</td></tr>
+            <tr><td>Enformer</td><td><code>EleutherAI/enformer-official-rough</code></td><td class="r n">196,608&nbsp;bp</td><td>as Borzoi, over the variant&rsquo;s 128&nbsp;bp output bin and one bin either side; 10 lymphoblastoid DNase and ATAC tracks for direction, all 1,322 CAGE, DNase and ATAC tracks for magnitude</td></tr>
+            <tr><td>Evo 2</td><td>Evo 2, 7B</td><td class="r n">201&nbsp;bp</td><td>mean per-token log-likelihood of the alternate sequence minus the reference, over the whole 201&nbsp;bp item sequence, forward strand</td></tr>
+            <tr><td>HyenaDNA</td><td><code>LongSafari/hyenadna-medium-160k-seqlen-hf</code></td><td class="r n">8,192&nbsp;bp</td><td>as Evo&nbsp;2, over an 8,192&nbsp;bp window fetched from the genome</td></tr>
+            <tr class="rule-top"><td>Claude Sonnet 5, Opus 5, Fable 5.1</td><td><code>claude-sonnet-5</code>, <code>claude-opus-5</code>, <code>claude-fable-5-1</code></td><td class="r n">201&nbsp;bp</td><td>sequence supplied as text in the prompt; a schema-constrained tool call returns a direction label with a confidence, or a predicted effect percentile (settings below)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Scoring formulas.</strong> Write <i class="sp">a</i> for the alternate and <i class="sp">r</i> for the reference sequence. For Borzoi and Enformer, each track <i class="sp">t</i> gives &Delta;<sub>t</sub> = the mean predicted signal for <i class="sp">a</i> over the variant&rsquo;s output bin and one bin either side, minus the same mean for <i class="sp">r</i>. The direction score is the mean of &Delta;<sub>t</sub> over the selected tracks; the magnitude score is the mean of |&Delta;<sub>t</sub>| over the selected tracks, so absolute values are taken per track before averaging. For Borzoi each replicate is scored this way and the four replicate scores are then averaged. For ChromBPNet, each allele&rsquo;s predicted log total count (natural log) is averaged over the five folds, &Delta; is that average for <i class="sp">a</i> minus that for <i class="sp">r</i>, and the magnitude score is |&Delta;|. For Evo&nbsp;2 and HyenaDNA, &Delta; is the mean per-token log-likelihood of <i class="sp">a</i> minus that of <i class="sp">r</i>, and the magnitude score is |&Delta;|.</p>
+      <h4>Compute</h4>
+      <p>The five sequence models were run on <strong>Modal</strong>, a serverless platform that builds a container image per model and schedules it onto a rented GPU on demand, so nothing here depends on local hardware and the runs are reproducible from the image definitions. Each model ships its own image because their dependencies conflict: ChromBPNet needs TensorFlow&nbsp;2.15, Enformer&rsquo;s PyTorch conversion is loaded with PyTorch&nbsp;2.6, because the weight-loading path in earlier versions is blocked by a security check related to CVE-2025-32434, which affects PyTorch up to 2.5.1, Evo&nbsp;2 needs a FlashAttention build pinned to its CUDA version. The three text models were not run on this infrastructure; they were called through Anthropic&rsquo;s API. The Enformer checkpoint is a community PyTorch conversion of the original TensorFlow model, whose documentation notes small numerical differences from the original; its outputs were not compared against the original implementation here.</p>
+      <div class="tbl">
+        <table>
+          <caption>Hardware per model, as declared in the runner scripts. One container is launched per model per task and holds a single GPU; tasks are dispatched together and run concurrently, so wall-clock time is set by the slowest model rather than by their sum.</caption>
+          <thead><tr><th>Model</th><th>GPU</th><th class="r">Host memory</th><th class="r">Time limit</th></tr></thead>
+          <tbody>
+            <tr><td>Enformer</td><td>NVIDIA H100</td><td class="r n">64&nbsp;GB</td><td class="r n">10&nbsp;h</td></tr>
+            <tr><td>ChromBPNet</td><td>NVIDIA A10G</td><td class="r n">32&nbsp;GB</td><td class="r n">8&nbsp;h</td></tr>
+            <tr><td>HyenaDNA</td><td>NVIDIA A10G</td><td class="r n">32&nbsp;GB</td><td class="r n">10&nbsp;h</td></tr>
+            <tr><td>Borzoi</td><td>NVIDIA H100</td><td class="r n">64&nbsp;GB</td><td class="r n">10&nbsp;h</td></tr>
+            <tr><td>Evo 2, 7B</td><td>NVIDIA H100</td><td class="r n">64&nbsp;GB</td><td class="r n">10&nbsp;h</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two details matter for cost rather than correctness. The reference genome and its index are fetched once into a shared network volume before any model starts, because fetching them inside each container would repeat a multi-gigabyte download per worker and race on the same file. And ChromBPNet and Borzoi are averages of five and four trained models respectively, so each makes several forward passes per variant where Enformer makes one.</p>
+      <p>Models were evaluated with different input contexts, chosen for these implementations: 2,114&nbsp;bp for ChromBPNet, 196,608&nbsp;bp for Enformer and 524,288&nbsp;bp for Borzoi on this task. Context length and scoring choices therefore confound comparisons between models, and sensitivity to context length was not evaluated.</p>
+      <p>Two details about coordinates. This task&rsquo;s variants are given on GRCh37 (the companion task uses GRCh38), and each window was fetched from the assembly matching its own item, so no liftover was performed. Because all five sequence models consume raw sequence rather than coordinates, the assembly affects only which bases are supplied; it does not require the model to have been trained on the same build.</p>
+      <p>The text-model prompts are built from an explicit allowlist, audited programmatically before the runs, so nothing outside the list reaches the model. For this task each prompt supplies the chromosome, the genomic position on GRCh37, the reference and alternate alleles, the annotated chromatin state, the cell type, and 201&nbsp;bp of reference and alternate sequence.</p>
+      <p>The measured direction and the allelic-imbalance statistics were withheld. Full coordinates were supplied, however, so a text model could in principle draw on prior knowledge of these loci rather than on the sequence alone.</p>
+      <p>The text models were called once per prompt, with no retries. Sonnet&nbsp;5 and Opus&nbsp;5 ran with extended thinking disabled and a forced tool call (Opus&nbsp;5 at effort &ldquo;high&rdquo;). Fable&nbsp;5.1 allows neither, so it ran with adaptive thinking at effort &ldquo;low&rdquo; and automatic tool choice with a strict schema. For the direction task the signed score is the stated confidence (0&ndash;1), positive for &ldquo;increase&rdquo; and negative for &ldquo;decrease&rdquo;; accuracy uses the label alone. Every prompt returned a parsed answer. On the magnitude task, 202 of Fable&nbsp;5.1&rsquo;s 600 prompts were declined by its safety classifier and answered instead by Claude Opus&nbsp;5 through the API&rsquo;s server-side fallback, and 167 of Sonnet&nbsp;5&rsquo;s responses stopped at the token limit, although an answer was still parsed from each.</p>
+      <p>The per-variant predictions, the item-construction code and the full prompt and schema text are not reproduced in this document; they are available from the authors on request.</p>
+
+    </div>
+  </details>
+  </section>
+
+
+  <section>
+    <div class="shead"><span class="n">6</span><h2>Limitations</h2></div>
+    <ul>
+      <li><strong>One cell type, one study.</strong> Every variant comes from a single dataset in lymphoblastoid cells, and ChromBPNet was trained on that cell type. The match that helps ChromBPNet also bounds the claim: this is a result about one assay in one cell context, not a statement about human tissue in general.</li>
+      <li><strong>Training-region overlap is only partly addressed.</strong> The supervised models never saw a caQTL label, but they did train on accessibility signal around these loci, so this was checked against each model&rsquo;s published split. ChromBPNet holds out whole chromosomes per fold: a single fold model scores 0.842 on chromosomes it trained on and 0.837 on chromosomes it never saw, a difference of about 0.005. Enformer and Borzoi hold out genomic intervals: on the 110 and 142 variants lying in none of their training intervals they score 0.782 (95% CI 0.691&ndash;0.864) and 0.859 (0.794&ndash;0.920), against 0.819 and 0.852 on all 600. Performance remained well above chance on these held-out subsets, but the analyses do not rule out some contribution from training-region overlap. Positions were lifted from GRCh37 to GRCh38 for this check only. Enformer&rsquo;s split was taken from a third-party copy of the published intervals.</li>
+      <li><strong>Zero-shot only.</strong> Nothing was fine-tuned, calibrated or task-adapted. Fine-tuning might raise these scores and might not; untested, they are neither guaranteed lower bounds nor ceilings, and the ordering could change under supervision.</li>
+      <li><strong>Label noise is unquantified.</strong> Some of the model&rsquo;s errors may reflect noise in the reference labels rather than model failure. Restricting to the variants replicated in the most populations did not change ChromBPNet&rsquo;s score in a consistent direction, so these data neither confirm nor rule this out.</li>
+          </ul>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">7</span><h2>Testing the predictions experimentally</h2></div>
+    <p>A model that is right about three times in four is a screening tool, not a result. Whether a variant has any effect, what it does in other tissues, and whether it changes gene expression can only be settled experimentally.</p>
+    <div class="tbl">
+      <table class="fixed">
+        <colgroup><col style="width:42%"><col style="width:58%"></colgroup>
+        <caption>Open questions from this report and assays that could address them.</caption>
+        <thead><tr><th>Open question</th><th>Assay</th></tr></thead>
+        <tbody>
+            <tr><td>Does the predicted allele really sit in more open chromatin at the endogenous locus?</td><td><strong>CRISPR knock-in</strong> of the alternate allele into a matched cell line, followed by <strong>ATAC-seq</strong>, in independent genotype-verified clones with matched unedited controls and biological replicates</td></tr>
+            <tr><td>Does the variant alter binding of a candidate transcription factor?</td><td><strong>ChIP-seq</strong>, <strong>CUT&amp;RUN</strong> or <strong>CUT&amp;Tag</strong> for candidate factors, on both alleles</td></tr>
+            <tr><td>Does a change in accessibility change expression?</td><td><strong>Bulk RNA-seq</strong> and targeted <strong>qPCR</strong> on edited clones; <strong>reporter gene assays</strong> for the element in isolation</td></tr>
+            <tr><td>Does the variant have any effect at all?</td><td><strong>Reporter gene assays</strong> on candidate and matched null variants, built through <strong>gene synthesis and cloning</strong> (these measure reporter activity, not endogenous accessibility); exact substitutions at scale need a variant-editing design rather than a <strong>pooled CRISPR screen</strong>, which perturbs whole regions</td></tr>
+            <tr><td>Does the effect hold outside lymphoblastoid cells? (the 0.10 AUROC tissue gap in &sect;4)</td><td><strong>ATAC-seq</strong> in <strong>iPSC-derived</strong> neuronal, cardiac, hepatic or pancreatic cells, or in <strong>organoid</strong> models</td></tr>
+            <tr><td>Does the variant change expression differently across cell types in a mixed population?</td><td><strong>Single-cell or single-nucleus RNA-seq</strong> (measures expression, not accessibility)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">8</span><h2>Acknowledgments</h2></div>
+    <p><a href="https://sayaneshome.github.io">Sayane Shome</a> conceived, designed the benchmark and formulated the evaluation tasks. I thank Daniel Nachun and Lei Xue (Stanford University) for reviewing the study design and for constructive feedback that strengthened it. AI assistance was used in writing and editing this report.</p>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">9</span><h2>References</h2></div>
+    <div class="refs">
+      <div id="r1"><span class="m">1</span><p><b>Tehranchi A, Hie B, Dacre M, <i class="sp">et al.</i></b> Fine-mapping <i class="sp">cis</i>-regulatory variants in diverse human populations. <i class="sp">eLife</i> 2019;8:e39595. <code>PMC6335058</code>.</p></div>
+      <div id="r2"><span class="m">2</span><p><b>Pampari A, <i class="sp">et al.</i></b> ChromBPNet: bias-factorized, base-resolution deep learning models of chromatin accessibility. <i class="sp">bioRxiv</i> 2024. <code>doi:10.1101/2024.12.25.630221</code>. Weights: ENCODE <code>ENCFF142IOR</code>, from GM12878 ATAC-seq (<code>ENCSR389HIH</code>), a lymphoblastoid context matched to but not identical with the pooled cell lines of ref.&nbsp;[1].</p></div>
+      <div id="r3"><span class="m">3</span><p><b>Linder J, Srivastava D, Yuan H, <i class="sp">et al.</i></b> Predicting RNA-seq coverage from DNA sequence as a unifying model of gene regulation. <i class="sp">Nature Genetics</i> 2025;57:949&ndash;961. <code>doi:10.1038/s41588-024-02053-6</code>.</p></div>
+      <div id="r4"><span class="m">4</span><p><b>Avsec &Zcaron;, Agarwal V, Visentin D, <i class="sp">et al.</i></b> Effective gene expression prediction from sequence by integrating long-range interactions. <i class="sp">Nature Methods</i> 2021;18:1196&ndash;1203.</p></div>
+      <div id="r5"><span class="m">5</span><p><b>Brixi G, Durrant MG, Ku J, <i class="sp">et al.</i></b> Genome modelling and design across all domains of life with Evo&nbsp;2. <i class="sp">Nature</i> 2026. <code>doi:10.1038/s41586-026-10176-5</code>. Weights: <code>github.com/arcinstitute/evo2</code>.</p></div>
+      <div id="r6"><span class="m">6</span><p><b>Nguyen E, Poli M, Faizi M, <i class="sp">et al.</i></b> HyenaDNA: long-range genomic sequence modeling at single nucleotide resolution. <i class="sp">NeurIPS</i> 2023.</p></div>
+      <div id="r7"><span class="m">7</span><p><b>Rauluseviciute I, Riudavets-Puig R, Blanc-Mathieu R, <i class="sp">et al.</i></b> JASPAR 2024: 20th anniversary of the open-access database of transcription factor binding profiles. <i class="sp">Nucleic Acids Research</i> 2024;52(D1):D174&ndash;D182. <code>doi:10.1093/nar/gkad1059</code>.</p></div>
+    </div>
+  </section>
+
+
+</div>

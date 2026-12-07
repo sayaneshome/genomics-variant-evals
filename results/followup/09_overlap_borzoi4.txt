@@ -1,0 +1,2 @@
+G9 Borzoi4 never-trained n=142: 0.859 CI [0.794 0.92 ]; all 0.852
+G12 Borzoi4 never-trained n=107: rho 0.281 CI [0.085 0.45 ]; all 0.307

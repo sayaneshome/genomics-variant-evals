@@ -1,0 +1,26 @@
+Marginal AUROC per readout tissue
+  Lymphoblastoid (matched)     tracks= 32  n=600  AUROC=0.819
+  Brain (mismatched)           tracks= 43  n=600  AUROC=0.715
+  Liver (mismatched)           tracks=  8  n=600  AUROC=0.713
+
+Paired bootstrap of the difference (10,000 resamples of the same variants)
+  Lymphoblastoid (matched) - Brain (mismatched)
+      n=600  diff=+0.1048  95% CI [+0.0731, +0.1370]  p=0.0000  resolved
+  Lymphoblastoid (matched) - Liver (mismatched)
+      n=600  diff=+0.1060  95% CI [+0.0740, +0.1387]  p=0.0000  resolved
+  Brain (mismatched) - Liver (mismatched)
+      n=600  diff=+0.0012  95% CI [-0.0302, +0.0328]  p=0.9474  not resolved
+
+Track-count check (does track count order performance?)
+   43 tracks -> AUROC 0.715   Brain (mismatched)
+   32 tracks -> AUROC 0.819   Lymphoblastoid (matched)
+    8 tracks -> AUROC 0.713   Liver (mismatched)
+  ordering by track count: ['Brain (mismatched)', 'Lymphoblastoid (matched)', 'Liver (mismatched)']
+  ordering by AUROC:       ['Lymphoblastoid (matched)', 'Brain (mismatched)', 'Liver (mismatched)']
+  -> track count explains the result only if these two orderings agree.
+
+To equalise track counts, re-score with a fixed number of tracks per tissue:
+  modal run modal_enformer.py --evals G9 --cell-type lcl   --max-tracks 8
+  modal run modal_enformer.py --evals G9 --cell-type brain --max-tracks 8
+  modal run modal_enformer.py --evals G9 --cell-type liver --max-tracks 8
+  (requires a --max-tracks flag on the runner; it subsets the matched track list)

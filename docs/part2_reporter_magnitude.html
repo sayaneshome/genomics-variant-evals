@@ -1,0 +1,619 @@
+<title>Zero-shot Variant Effects II</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Karla:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --paper:#FAF9F6; --card:#FFFFFF; --wash:#F1EFE9;
+    --ink:#1B1B1E; --body:#32323A; --muted:#6F6A62; --rule:#E2DFD8;
+    --accent:#1F556F; --good:#2C6549; --bad:#8E3C36; --zero:#A9A49B;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#15161A; --card:#1C1D21; --wash:#22232A;
+      --ink:#F0EEE9; --body:#D3D0CA; --muted:#98938B; --rule:#2C2D34;
+      --accent:#7CB4D2; --good:#6FB38C; --bad:#D4786C; --zero:#6A665E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#15161A; --card:#1C1D21; --wash:#22232A;
+    --ink:#F0EEE9; --body:#D3D0CA; --muted:#98938B; --rule:#2C2D34;
+    --accent:#7CB4D2; --good:#6FB38C; --bad:#D4786C; --zero:#6A665E;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--paper); color:var(--body);
+    font-family:Karla,system-ui,-apple-system,sans-serif;
+    font-size:16.5px; line-height:1.68;
+    padding-block:56px 88px; padding-left:20px; padding-right:20px;
+  }
+  .wrap{max-width:760px; margin:0 auto}
+
+  h1,h2,h3,h4{font-family:Newsreader,Georgia,serif; color:var(--ink); margin:0; text-wrap:balance}
+  h1{font-size:clamp(28px,4.8vw,40px); font-weight:500; line-height:1.14; letter-spacing:-.012em}
+  h2{font-size:clamp(20px,3vw,25px); font-weight:500; line-height:1.24}
+  h3{font-size:17.5px; font-weight:600; font-family:Karla,sans-serif}
+  h4{font-size:15.5px; font-weight:700; font-family:Karla,sans-serif; color:var(--ink)}
+  p{margin:0}
+
+  header{display:flex; flex-direction:column; padding-bottom:24px; border-bottom:2px solid var(--ink)}
+  .kicker{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.17em; color:var(--accent)}
+
+  .abstract{
+    background:var(--wash); border:1px solid var(--rule);
+    padding:20px 22px; margin-top:28px; display:flex; flex-direction:column; gap:10px;
+  }
+  .abstract h3{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.13em; color:var(--accent); font-family:Karla,sans-serif}
+  .abstract p{font-size:16px; max-width:none}
+
+  section{padding-block:36px; border-bottom:1px solid var(--rule); display:flex; flex-direction:column; gap:16px}
+  section:last-of-type{border-bottom:none}
+  .shead{display:flex; gap:13px; align-items:baseline}
+  .shead .n{font-family:Newsreader,serif; font-size:19px; font-weight:600; color:var(--accent); flex:none; min-width:22px}
+  section > p, section > ul, section > ol, section > dl, section > h3, section > h4{max-width:68ch}
+  .sub{display:flex; flex-direction:column; gap:12px; padding-top:6px}
+
+  .tbl{width:100%; overflow-x:auto; margin-block:4px}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:520px}
+  table.wide{min-width:680px}
+  table.fixed{table-layout:fixed}
+  table.fixed td,table.fixed th{vertical-align:top; overflow-wrap:anywhere}
+  table.fixed code{overflow-wrap:anywhere; background:none; padding:0}
+  table.fixed td.n{overflow-wrap:normal; white-space:nowrap}
+  table.fixed td.r + td, table.fixed th.r + th{padding-left:28px}
+  caption{caption-side:bottom; text-align:left; font-size:13px; color:var(--muted); padding-top:10px; line-height:1.55}
+  th{
+    font-family:Karla,sans-serif; font-size:10.5px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.09em; color:var(--muted); text-align:left;
+    padding:0 14px 7px 0; border-bottom:1.5px solid var(--ink); white-space:nowrap;
+  }
+  td{padding:9px 14px 9px 0; border-bottom:1px solid var(--rule); vertical-align:baseline}
+  tr:last-child td{border-bottom:none}
+  tr.rule-top td{border-top:1px solid var(--ink)}
+  .r,th.r{text-align:right; padding-right:0; padding-left:18px}
+  .v{font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink)}
+  .ci{font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted); white-space:nowrap}
+  .n{font-variant-numeric:tabular-nums; color:var(--muted)}
+  .q{font-size:13.5px; color:var(--muted)}
+
+  .quad{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--rule); border:1px solid var(--rule); margin-block:4px}
+  .qc{background:var(--card); padding:15px; display:flex; flex-direction:column; gap:6px}
+  .qc.trap{background:var(--wash)}
+  .qc .t{font-size:14px; font-weight:700; color:var(--ink)}
+  .qc .d{font-size:13.5px; color:var(--muted); line-height:1.5}
+  @media (max-width:540px){.quad{grid-template-columns:1fr}}
+
+  .box{background:var(--card); border:1px solid var(--rule); border-left:3px solid var(--accent); padding:16px 19px; display:flex; flex-direction:column; gap:8px; max-width:68ch}
+  .box h4{font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; color:var(--accent); font-family:Karla,sans-serif}
+  .box p{font-size:15.5px}
+
+  ul,ol{margin:0; padding-left:22px; display:flex; flex-direction:column; gap:9px}
+  li{font-size:16px}
+  dl{margin:0; display:flex; flex-direction:column; gap:14px}
+  dt{font-weight:700; color:var(--ink); font-size:16px}
+  dd{margin:0; font-size:15.5px; color:var(--muted)}
+
+  .refs{display:flex; flex-direction:column; gap:12px; font-size:14px}
+  .refs div{display:grid; grid-template-columns:24px 1fr; gap:8px; color:var(--muted)}
+  .refs .m{color:var(--accent); font-weight:600; font-family:Newsreader,serif}
+  .refs b{color:var(--ink); font-weight:600}
+  i.sp{font-style:italic}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.87em; background:var(--wash); padding:1px 5px}
+  a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--rule)}
+  a:hover{border-bottom-color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ---- figures ---- */
+  :root{
+    --c1:#1F556F; --c2:#8E6A2F; --c3:#6B4A7A; --c4:#2C6549; --czero:#A9A49B;
+    --band:rgba(31,85,111,.07); --gridc:#E2DFD8;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --c1:#7CB4D2; --c2:#D4A95F; --c3:#B392C4; --c4:#6FB38C; --czero:#6A665E;
+      --band:rgba(124,180,210,.10); --gridc:#2C2D34;
+    }
+  }
+  :root[data-theme="dark"]{
+    --c1:#7CB4D2; --c2:#D4A95F; --c3:#B392C4; --c4:#6FB38C; --czero:#6A665E;
+    --band:rgba(124,180,210,.10); --gridc:#2C2D34;
+  }
+  figure.fig{margin:0; display:flex; flex-direction:column; gap:10px}
+  figcaption{font-size:13px; color:var(--muted); line-height:1.55; max-width:68ch}
+  figcaption b{color:var(--ink); font-weight:600}
+  svg.chart{width:100%; height:auto; display:block; overflow:visible}
+  svg.chart text{font-family:Karla,system-ui,sans-serif; fill:var(--body)}
+  svg.chart .lab{font-size:13px; fill:var(--ink); font-weight:500}
+  svg.chart .tick{font-size:11px; fill:var(--muted); font-variant-numeric:tabular-nums}
+  svg.chart .val{font-size:12.5px; fill:var(--ink); font-weight:600; font-variant-numeric:tabular-nums}
+  svg.chart .leg{font-size:12.5px; fill:var(--body)}
+  svg.chart .axlab{font-size:11.5px; fill:var(--muted); text-transform:uppercase; letter-spacing:.09em}
+  svg.chart .reflab{font-size:11px; fill:var(--muted)}
+  svg.chart .mid{text-anchor:middle} svg.chart .end{text-anchor:end}
+  svg.chart .grid{stroke:var(--gridc); stroke-width:1}
+  svg.chart .ref{stroke:var(--muted); stroke-width:1; stroke-dasharray:3 3}
+  svg.chart .diag{stroke:var(--czero); stroke-width:1; stroke-dasharray:4 4}
+  svg.chart .band{fill:var(--band)}
+  svg.chart .whisk{stroke:var(--ink); stroke-width:1.4; opacity:.65}
+  svg.chart .whisk.c1{stroke:var(--c1); opacity:1} svg.chart .whisk.czero{stroke:var(--czero); opacity:1}
+  svg.chart .bar{opacity:.92}
+  svg.chart .bar.c1{fill:var(--c1)} svg.chart .bar.c2{fill:var(--c2)}
+  svg.chart .bar.c3{fill:var(--c3)} svg.chart .bar.c4{fill:var(--c4)}
+  svg.chart .bar.czero{fill:var(--czero)}
+  svg.chart .dot.c1{fill:var(--c1)} svg.chart .dot.c2{fill:var(--c2)}
+  svg.chart .dot.c3{fill:var(--c3)} svg.chart .dot.c4{fill:var(--c4)}
+  svg.chart .dot.czero{fill:var(--czero)}
+  svg.chart .line{fill:none; stroke-width:2.2; stroke-linejoin:round}
+  svg.chart .line.c1{stroke:var(--c1)} svg.chart .line.c2{stroke:var(--c2)}
+  svg.chart .line.c3{stroke:var(--c3)} svg.chart .line.c4{stroke:var(--c4)}
+  svg.chart .line.czero{stroke:var(--czero); stroke-dasharray:5 3}
+  svg.chart .slope{stroke-width:2; fill:none}
+  svg.chart .slope.c3{stroke:var(--c3)} svg.chart .slope.c1{stroke:var(--c1)}
+  svg.chart .slope.c4{stroke:var(--c4)}
+  svg.chart .pt{opacity:.55}
+  svg.chart .pt.cq1{fill:var(--c4)} svg.chart .pt.cq2{fill:var(--bad)}
+  svg.chart .note.cq1{fill:var(--c4)} svg.chart .note.cq2{fill:var(--bad)}
+  svg.chart .pt.c1{fill:var(--c1)} svg.chart .pt.c2{fill:var(--c2)}
+  svg.chart .pt.c3{fill:var(--c3)} svg.chart .pt.c4{fill:var(--c4)}
+  .key{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:var(--muted)}
+  .key span{display:inline-flex; align-items:center; gap:7px}
+  .key i{width:13px; height:13px; border-radius:2px; display:inline-block}
+  details.meth{border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); padding-block:4px}
+  details.meth>summary{cursor:pointer; list-style:none; padding-block:12px; font-family:Karla,sans-serif;
+    font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent);
+    display:flex; align-items:center; gap:10px}
+  details.meth>summary::-webkit-details-marker{display:none}
+  details.meth>summary::after{content:"+"; margin-left:auto; font-size:17px; color:var(--muted)}
+  details.meth[open]>summary::after{content:"−"}
+  details.meth>summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  details.meth .sub{padding-bottom:18px}
+  svg.chart .leader{stroke:var(--muted); stroke-width:1; fill:none; opacity:.55}
+  svg.chart .val.sm{font-size:11.5px; font-weight:500; fill:var(--muted)}
+  svg.chart .note{font-size:12px; font-weight:600}
+  svg.chart .note.c4{fill:var(--c4)} svg.chart .note.c2{fill:var(--c2)}
+  svg.chart .note.sub{font-size:11px; font-weight:400; fill:var(--muted)}
+</style>
+
+<div class="wrap">
+
+  <header>
+    <p class="kicker">Benchmark &middot; part II of II</p>
+    <h1>Zero-shot prediction of <i class="sp">cis</i>-regulatory variant effects<br><span style="font-size:.66em;color:var(--muted)">Part II &middot; Magnitude of reporter effect</span></h1>
+  </header>
+
+  <div class="abstract">
+    <h3>Summary</h3>
+    <p>Eight models were asked to predict the <strong>magnitude</strong> of a single-nucleotide change&rsquo;s effect on regulatory activity, using 600 variants from saturation-mutagenesis reporter assays. Evolutionary conservation is the field&rsquo;s standard proxy for effect size, so the variants were selected so that conservation agrees with the measured effect for half of them (the concordant half) and opposes it for the other half (the adversarial half). The benchmark tests whether predictive performance persists in each subset; it does not identify the biological mechanisms behind the discordances or what each model has learned. All models were used zero-shot, with no training, fine-tuning or calibration on these variants.</p>
+    <p>Performance is measured as <strong>Spearman&nbsp;&rho;</strong>, the rank correlation between predicted and measured effect, where 0 indicates no relationship and 1 a perfect ordering.</p>
+    <p>On the half where conservation agrees with the measurement, conservation itself is the strongest predictor, at &rho;&nbsp;=&nbsp;0.749 and 0.778 for its two standard scores; the best model, Enformer, reaches 0.470. On the half where conservation actively points the wrong way, scoring about &minus;0.75, the three models trained on experimental data sit near +0.15. That residual is not statistically secure: once the uncertainty is computed by resampling whole regulatory elements rather than individual variants, which is the appropriate unit because variants within an element are not independent, every one of those intervals includes zero.</p>
+    <p>Neither DNA language model carries detectable information about effect magnitude in either half, under either bootstrap. On an unselected sample of 150 further variants from the same score sets, conservation scores near zero, and Enformer and Borzoi show nominal evidence of a signal (&rho;&nbsp;=&nbsp;0.198 and 0.206, intervals only narrowly excluding zero).</p>
+    <p>The companion report evaluates <a href="part1_chromatin_direction.html">the direction of chromatin-accessibility effects on a separate dataset</a>.</p>
+  </div>
+
+  <section>
+    <div class="shead"><span class="n">1</span><h2>Why conservation can mislead a benchmark</h2></div>
+    <p>Evolution preserves what matters. Mutations at functionally important bases tend to be harmful and are removed by natural selection, so these positions change more slowly than the rest of the genome. Comparing the human genome with those of other species therefore reveals which bases have been conserved, and conservation is the most widely used indicator of whether a variant is likely to matter.</p>
+    <p>We use two standard measures, both derived from an alignment of 100 vertebrate genomes. <strong>phyloP</strong> scores each base individually, by how much more slowly it has changed than neutral sequence; <strong>phastCons</strong> estimates the probability that a base lies within a conserved region, taking its neighbours into account.</p>
+    <p>Conservation is a strong predictor, but not a perfect one. A base can be conserved for reasons unrelated to the element being tested, for example because it also forms part of a transcript or a splicing signal, and an element can matter in humans without being conserved across vertebrates, for example if it arose recently. These are possible explanations for a discordance; the benchmark does not establish which, if any, applies to a given variant.</p>
+    <p>These failures matter for benchmarking. On variants where conservation and the measured effect agree, a model that has learned how regulatory sequence works cannot be distinguished from one that has simply learned conservation. We therefore built the task in two halves: a <strong>concordant</strong> half, where conservation and measurement agree, and an <strong>adversarial</strong> half, where they disagree. The benchmark tests whether a model&rsquo;s performance persists when conservation opposes the measured effect; performance changes between the halves can also reflect measurement noise, restricted ranges or assay mismatch, so they do not identify what a model has learned. Saturation mutagenesis enables systematic identification of discordant variants without conservation-based candidate selection.</p>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">2</span><h2>Data and design</h2></div>
+    <p>Measured effects come from 23 saturation-mutagenesis score sets retrieved through MaveDB <a href="#r2">[2]</a>, a repository of multiplexed assays of variant effect. Twenty-one are from Kircher <i class="sp">et al.</i> <a href="#r1">[1]</a>, each assaying one human promoter or enhancer in a cell line chosen for that element, and two are from Patwardhan <i class="sp">et al.</i> <a href="#r9">[9]</a> (the <i class="sp">ALDOB</i> and ECR11 enhancers, assayed in mouse liver in vivo). Both are <strong>massively parallel reporter assays</strong> (MPRAs), in which a library of variant sequences, each linked to a barcoded reporter, is introduced into cells together and sequencing of the reporter output measures each variant&rsquo;s activity. In Kircher&rsquo;s study, saturation-mutagenesis libraries generated by error-prone PCR covered nearly all possible single-nucleotide substitutions within the assayed regions, constructs could carry more than one mutation, and individual variant effects were estimated from barcode RNA and DNA counts by regression. Patwardhan <i class="sp">et al.</i> synthesised libraries of mutant haplotypes and likewise estimated each substitution&rsquo;s effect by regression. The elements include <i class="sp">HBB</i>, <i class="sp">TERT</i>, <i class="sp">LDLR</i>, <i class="sp">BCL11A</i>, <i class="sp">SORT1</i>, <i class="sp">RET</i> and <i class="sp">TCF7L2</i>.</p>
+      <p>Each score set covers a different locus, so the 23 score sets are 23 distinct regulatory elements, and the 600 benchmark items are 600 unique substitutions, each observed in one assay. Where Kircher <i class="sp">et al.</i> deposited more than one library for a locus, one score set was used (listed in the accession table under &ldquo;Models and scoring&rdquo;).</p>
+      <p>From 32,079 single-nucleotide variants (SNVs) mapped to GRCh38 (build 38, hg38), 600 were selected into four balanced groups of 150, stratified on the UCSC phyloP100way and phastCons100way conservation tracks <a href="#r3">[3]</a> (&sect;1):</p>
+      <div class="quad">
+        <div class="qc"><p class="t">Conserved, large effect</p><p class="d">Concordant: conservation and the measurement agree.</p></div>
+        <div class="qc"><p class="t">Unconserved, small effect</p><p class="d">Concordant: conservation and the measurement agree.</p></div>
+        <div class="qc trap"><p class="t">Conserved, small effect</p><p class="d">Adversarial: conservation implies a large effect; the measured effect was small.</p></div>
+        <div class="qc trap"><p class="t">Unconserved, large effect</p><p class="d">Adversarial: conservation implies no effect; a large one was measured.</p></div>
+      </div>
+      <p>The top row is the <strong>concordant</strong> half, the shaded bottom row the <strong>adversarial</strong> half. Only the <em>binary</em> arrangement follows from the design: within each half, conservation class and effect label are perfectly paired, and the pairing reverses between halves. What rank correlation a conservation score actually achieves does not follow, because both the labels and the conservation scores are continuous, so ordering within a group is imperfect. Those correlations were therefore measured, not assumed, and are reported alongside every model in &sect;3.</p>
+      <p>Ground truth is the within-score-set percentile rank of the absolute measured effect, 0 being the smallest in its score set and 1 the largest. Each score set reports a signed effect estimate centred on zero, so an absolute value is the appropriate transformation; sets reporting an activity ratio centred on one were excluded, as they would need a log first. Ranking within each set removes the differing dynamic ranges of 23 independent assays, which would otherwise dominate any pooled correlation.</p>
+      <p>Two consequences of this choice need stating. The percentile rank harmonises each variant&rsquo;s position within its own assay; it is not a calibrated physical effect size, so a correlation against it establishes agreement in relative ordering and not accuracy in predicting the magnitude of a biological effect. And because the labels are ranked within element while model predictions are pooled across elements, the within-element-ranked analysis in &sect;3 is reported alongside the pooled figure.</p>
+      <p>Each item&rsquo;s stated reference allele was checked against the genome at scoring time by the models that fetch a genomic window: Borzoi, Enformer, ChromBPNet and HyenaDNA each verified all 600 variants used here, and all 600 of the companion task, with no mismatches. Evo&nbsp;2 scores a window supplied with the item rather than fetching one, so it performs no independent check.</p>
+    
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">3</span><h2>Results</h2></div>
+    <p>Conservation is tabulated here as a predictor like any other, rather than treated as a fixed reference. The two scores that defined the quadrants reach &rho; near 0.75 on the concordant half and near &minus;0.75 on the adversarial half, and pooled across both halves they reach approximately zero (phyloP +0.029, phastCons +0.056, neither significant). That cancellation is the design working as intended: a predictor that follows conservation gains nothing on the benchmark as a whole, and the two halves separate what a single pooled figure would hide. The cancellation is a property of this selected benchmark, not evidence that conservation is uninformative in general, and a near-zero pooled correlation does not make the benchmark statistically independent of conservation.</p>
+      <div class="tbl">
+        <table class="wide">
+          <caption>n&nbsp;=&nbsp;300 per half. Spearman &rho; against the within-score-set percentile rank of absolute measured effect. Each cell gives the correlation, then a 95% bootstrap interval resampling <em>variants</em>, then one resampling whole <em>regulatory elements</em> (23 clusters). The element-level interval is the appropriate one, because variants within an element share sequence context and assay conditions and are not independent; it is wider, and on the adversarial half it changes the conclusion. Colour marks only the rows whose element-level interval excludes zero. <sup>*</sup>For 202 of the 600 prompts Fable&nbsp;5.1 declined to answer and Claude Opus&nbsp;5 answered through the API&rsquo;s fallback, so this row mixes two models; on Fable&rsquo;s own 398 answers &rho; is 0.284 (concordant) and &minus;0.062 (adversarial), but the declined prompts cluster in particular elements, so neither figure is a clean estimate.</caption>
+          <thead><tr><th>Predictor</th><th class="r">Concordant &rho;<br><span class="q">variant CI / element CI</span></th><th class="r">Adversarial &rho;<br><span class="q">variant CI / element CI</span></th></tr></thead>
+          <tbody>
+            <tr><td><strong>phastCons</strong> <span class="q">(conservation)</span></td><td class="r" style="color:var(--good)"><span class="v">0.778</span><br><span class="ci">0.745&ndash;0.805</span><br><span class="ci">0.740&ndash;0.811</span></td><td class="r" style="color:var(--bad)"><span class="v">&minus;0.765</span><br><span class="ci">&minus;0.799 to &minus;0.722</span><br><span class="ci">&minus;0.804 to &minus;0.701</span></td></tr>
+            <tr><td><strong>phyloP</strong> <span class="q">(conservation)</span></td><td class="r" style="color:var(--good)"><span class="v">0.749</span><br><span class="ci">0.717&ndash;0.776</span><br><span class="ci">0.700&ndash;0.778</span></td><td class="r" style="color:var(--bad)"><span class="v">&minus;0.745</span><br><span class="ci">&minus;0.773 to &minus;0.713</span><br><span class="ci">&minus;0.769 to &minus;0.677</span></td></tr>
+            <tr class="rule-top"><td>Enformer</td><td class="r" style="color:var(--good)"><span class="v">0.470</span><br><span class="ci">0.378&ndash;0.554</span><br><span class="ci">0.334&ndash;0.609</span></td><td class="r"><span class="v">0.156</span><br><span class="ci">0.048&ndash;0.264</span><br><span class="ci">&minus;0.055 to 0.361</span></td></tr>
+            <tr><td>Borzoi</td><td class="r" style="color:var(--good)"><span class="v">0.441</span><br><span class="ci">0.350&ndash;0.525</span><br><span class="ci">0.317&ndash;0.574</span></td><td class="r"><span class="v">0.140</span><br><span class="ci">0.029&ndash;0.250</span><br><span class="ci">&minus;0.041 to 0.326</span></td></tr>
+            <tr><td>ChromBPNet</td><td class="r" style="color:var(--good)"><span class="v">0.369</span><br><span class="ci">0.263&ndash;0.467</span><br><span class="ci">0.214&ndash;0.504</span></td><td class="r"><span class="v">0.156</span><br><span class="ci">0.036&ndash;0.274</span><br><span class="ci">&minus;0.089 to 0.383</span></td></tr>
+            <tr class="rule-top"><td>Evo 2, 7B</td><td class="r"><span class="v">0.048</span><br><span class="ci">&minus;0.069 to 0.158</span><br><span class="ci">&minus;0.104 to 0.207</span></td><td class="r"><span class="v">&minus;0.082</span><br><span class="ci">&minus;0.192 to 0.031</span><br><span class="ci">&minus;0.214 to 0.044</span></td></tr>
+            <tr><td>HyenaDNA</td><td class="r"><span class="v">&minus;0.040</span><br><span class="ci">&minus;0.147 to 0.067</span><br><span class="ci">&minus;0.167 to 0.116</span></td><td class="r"><span class="v">&minus;0.079</span><br><span class="ci">&minus;0.195 to 0.034</span><br><span class="ci">&minus;0.198 to 0.047</span></td></tr>
+            <tr class="rule-top"><td>Claude Fable&nbsp;5.1<sup>*</sup></td><td class="r"><span class="v">0.185</span><br><span class="ci">0.074&ndash;0.290</span><br><span class="ci">0.014&ndash;0.338</span></td><td class="r"><span class="v">&minus;0.125</span><br><span class="ci">&minus;0.237 to &minus;0.009</span><br><span class="ci">&minus;0.276 to 0.047</span></td></tr>
+            <tr><td>Claude Opus&nbsp;5</td><td class="r"><span class="v">0.137</span><br><span class="ci">0.023&ndash;0.246</span><br><span class="ci">&minus;0.016 to 0.291</span></td><td class="r"><span class="v">0.000</span><br><span class="ci">&minus;0.115 to 0.115</span><br><span class="ci">&minus;0.185 to 0.186</span></td></tr>
+            <tr><td>Claude Sonnet&nbsp;5</td><td class="r"><span class="v">0.008</span><br><span class="ci">&minus;0.105 to 0.119</span><br><span class="ci">&minus;0.127 to 0.165</span></td><td class="r"><span class="v">0.075</span><br><span class="ci">&minus;0.044 to 0.189</span><br><span class="ci">&minus;0.113 to 0.250</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>On the concordant half, the three models trained on experimental data all show a clear positive correlation, but all fall short of conservation. The best, Enformer, reaches &rho;&nbsp;=&nbsp;0.470, about 60% of phastCons&rsquo;s 0.778, despite never having been trained on reporter data. Where conservation is informative, it remains the stronger predictor.</p>
+      <p>On the adversarial half, the same three models reach &rho; between 0.140 and 0.156. Resampled by variant, these intervals exclude zero; resampled by regulatory element, which accounts for variants in the same element not being independent, every interval includes zero (Enformer &minus;0.055 to 0.361, Borzoi &minus;0.041 to 0.326, ChromBPNet &minus;0.089 to 0.383). With only 23 elements this test has limited power, so the result does not show that the signal is absent, only that these data cannot confirm it.</p>
+      <p>Ranking each model&rsquo;s predictions within each element, to match how the labels were built, shifts the results only slightly and in both directions: Enformer&rsquo;s concordant &rho; rises from 0.470 to 0.522, while ChromBPNet&rsquo;s falls from 0.369 to 0.312. None of the conclusions depends on this choice.</p>
+      <p>Neither DNA language model carries detectable information about effect size in either half. Most of their correlations are slightly negative, but every interval includes zero, so this is not evidence that they systematically rank variants backwards. The result holds for the seven-billion-parameter Evo&nbsp;2 as much as for the smaller HyenaDNA, although Evo&nbsp;2 was given only 201&nbsp;bp of sequence, far less than the context it was trained on, while HyenaDNA saw 8,192&nbsp;bp; longer Evo&nbsp;2 windows were not tested. It concerns the change in sequence likelihood as a measure of effect size on these data, not what these models could do if trained or scored differently.</p>
+    <figure class="fig">
+<svg viewBox="0 0 720 378" role="img" aria-label="bar chart" class="chart">
+<g class="ax">
+<line x1="168.0" y1="26" x2="168.0" y2="334" class="grid"/>
+<text x="168.0" y="352" class="tick mid">−0.2</text>
+<line x1="257.8" y1="26" x2="257.8" y2="334" class="grid"/>
+<text x="257.8" y="352" class="tick mid">0</text>
+<line x1="347.6" y1="26" x2="347.6" y2="334" class="grid"/>
+<text x="347.6" y="352" class="tick mid">0.2</text>
+<line x1="437.5" y1="26" x2="437.5" y2="334" class="grid"/>
+<text x="437.5" y="352" class="tick mid">0.4</text>
+<line x1="527.3" y1="26" x2="527.3" y2="334" class="grid"/>
+<text x="527.3" y="352" class="tick mid">0.6</text>
+<line x1="617.1" y1="26" x2="617.1" y2="334" class="grid"/>
+<text x="617.1" y="352" class="tick mid">0.8</text>
+</g>
+<line x1="257.8" y1="20" x2="257.8" y2="334" class="ref"/>
+<text x="257.8" y="14" class="reflab mid">no correlation</text>
+<rect x="257.8" y="42.0" width="349.5" height="14" class="bar c4"/>
+<line x1="590.9" y1="49.0" x2="622.3" y2="49.0" class="whisk c4"/>
+<line x1="590.9" y1="44.5" x2="590.9" y2="53.5" class="whisk c4"/>
+<line x1="622.3" y1="44.5" x2="622.3" y2="53.5" class="whisk c4"/>
+<text x="158" y="53.0" class="lab end">phastCons</text>
+<text x="670" y="53.0" class="val">0.778</text>
+<rect x="257.8" y="72.0" width="336.3" height="14" class="bar c4"/>
+<line x1="572.9" y1="79.0" x2="607.1" y2="79.0" class="whisk c4"/>
+<line x1="572.9" y1="74.5" x2="572.9" y2="83.5" class="whisk c4"/>
+<line x1="607.1" y1="74.5" x2="607.1" y2="83.5" class="whisk c4"/>
+<text x="158" y="83.0" class="lab end">phyloP</text>
+<text x="670" y="83.0" class="val">0.749</text>
+<rect x="257.8" y="102.0" width="211.2" height="14" class="bar c1"/>
+<line x1="403.3" y1="109.0" x2="532.1" y2="109.0" class="whisk c1"/>
+<line x1="403.3" y1="104.5" x2="403.3" y2="113.5" class="whisk c1"/>
+<line x1="532.1" y1="104.5" x2="532.1" y2="113.5" class="whisk c1"/>
+<text x="158" y="113.0" class="lab end">Enformer</text>
+<text x="670" y="113.0" class="val">0.470</text>
+<rect x="257.8" y="132.0" width="198.0" height="14" class="bar c1"/>
+<line x1="400.1" y1="139.0" x2="515.5" y2="139.0" class="whisk c1"/>
+<line x1="400.1" y1="134.5" x2="400.1" y2="143.5" class="whisk c1"/>
+<line x1="515.5" y1="134.5" x2="515.5" y2="143.5" class="whisk c1"/>
+<text x="158" y="143.0" class="lab end">Borzoi</text>
+<text x="670" y="143.0" class="val">0.441</text>
+<rect x="257.8" y="162.0" width="165.6" height="14" class="bar c1"/>
+<line x1="357.1" y1="169.0" x2="483.9" y2="169.0" class="whisk c1"/>
+<line x1="357.1" y1="164.5" x2="357.1" y2="173.5" class="whisk c1"/>
+<line x1="483.9" y1="164.5" x2="483.9" y2="173.5" class="whisk c1"/>
+<text x="158" y="173.0" class="lab end">ChromBPNet</text>
+<text x="670" y="173.0" class="val">0.369</text>
+<rect x="257.8" y="192.0" width="83.2" height="14" class="bar c3"/>
+<line x1="263.0" y1="199.0" x2="409.8" y2="199.0" class="whisk c3"/>
+<line x1="263.0" y1="194.5" x2="263.0" y2="203.5" class="whisk c3"/>
+<line x1="409.8" y1="194.5" x2="409.8" y2="203.5" class="whisk c3"/>
+<text x="158" y="203.0" class="lab end">Fable 5.1 / Opus 5*</text>
+<text x="670" y="203.0" class="val">0.185</text>
+<rect x="257.8" y="222.0" width="61.7" height="14" class="bar c3"/>
+<line x1="249.5" y1="229.0" x2="388.7" y2="229.0" class="whisk c3"/>
+<line x1="249.5" y1="224.5" x2="249.5" y2="233.5" class="whisk c3"/>
+<line x1="388.7" y1="224.5" x2="388.7" y2="233.5" class="whisk c3"/>
+<text x="158" y="233.0" class="lab end">Opus 5</text>
+<text x="670" y="233.0" class="val">0.137</text>
+<rect x="257.8" y="252.0" width="3.4" height="14" class="bar c3"/>
+<line x1="200.5" y1="259.0" x2="329.8" y2="259.0" class="whisk c3"/>
+<line x1="200.5" y1="254.5" x2="200.5" y2="263.5" class="whisk c3"/>
+<line x1="329.8" y1="254.5" x2="329.8" y2="263.5" class="whisk c3"/>
+<text x="158" y="263.0" class="lab end">Sonnet 5</text>
+<text x="670" y="263.0" class="val">0.008</text>
+<rect x="257.8" y="282.0" width="21.7" height="14" class="bar c2"/>
+<line x1="208.9" y1="289.0" x2="350.1" y2="289.0" class="whisk c2"/>
+<line x1="208.9" y1="284.5" x2="208.9" y2="293.5" class="whisk c2"/>
+<line x1="350.1" y1="284.5" x2="350.1" y2="293.5" class="whisk c2"/>
+<text x="158" y="293.0" class="lab end">Evo 2</text>
+<text x="670" y="293.0" class="val">0.048</text>
+<rect x="240.0" y="312.0" width="17.8" height="14" class="bar c2"/>
+<line x1="187.2" y1="319.0" x2="308.6" y2="319.0" class="whisk c2"/>
+<line x1="187.2" y1="314.5" x2="187.2" y2="323.5" class="whisk c2"/>
+<line x1="308.6" y1="314.5" x2="308.6" y2="323.5" class="whisk c2"/>
+<text x="158" y="323.0" class="lab end">HyenaDNA</text>
+<text x="670" y="323.0" class="val">−0.040</text>
+</svg>
+<figcaption><b>Figure 1.</b> Concordant half: conservation is the strongest predictor. Spearman &rho; against measured effect on the 300 variants where conservation points the right way, with intervals from resampling whole elements. Enformer, best of the models at 0.470, recovers about 60% of phastCons. *Fable&nbsp;5.1, with Claude Opus&nbsp;5 answering the 202 prompts Fable declined.</figcaption>
+</figure>
+
+    <figure class="fig">
+<svg viewBox="0 0 720 378" role="img" aria-label="bar chart" class="chart">
+<g class="ax">
+<line x1="220.9" y1="26" x2="220.9" y2="334" class="grid"/>
+<text x="220.9" y="352" class="tick mid">−0.75</text>
+<line x1="309.1" y1="26" x2="309.1" y2="334" class="grid"/>
+<text x="309.1" y="352" class="tick mid">−0.5</text>
+<line x1="397.4" y1="26" x2="397.4" y2="334" class="grid"/>
+<text x="397.4" y="352" class="tick mid">−0.25</text>
+<line x1="485.6" y1="26" x2="485.6" y2="334" class="grid"/>
+<text x="485.6" y="352" class="tick mid">0</text>
+<line x1="573.8" y1="26" x2="573.8" y2="334" class="grid"/>
+<text x="573.8" y="352" class="tick mid">0.25</text>
+<line x1="662.0" y1="26" x2="662.0" y2="334" class="grid"/>
+<text x="662.0" y="352" class="tick mid">0.5</text>
+</g>
+<line x1="485.6" y1="20" x2="485.6" y2="334" class="ref"/>
+<text x="485.6" y="14" class="reflab mid">no correlation</text>
+<rect x="215.5" y="42.0" width="270.0" height="14" class="bar c4"/>
+<line x1="201.7" y1="49.0" x2="238.3" y2="49.0" class="whisk c4"/>
+<line x1="201.7" y1="44.5" x2="201.7" y2="53.5" class="whisk c4"/>
+<line x1="238.3" y1="44.5" x2="238.3" y2="53.5" class="whisk c4"/>
+<text x="158" y="53.0" class="lab end">phastCons</text>
+<text x="670" y="53.0" class="val">−0.765</text>
+<rect x="222.6" y="72.0" width="262.9" height="14" class="bar c4"/>
+<line x1="214.3" y1="79.0" x2="245.7" y2="79.0" class="whisk c4"/>
+<line x1="214.3" y1="74.5" x2="214.3" y2="83.5" class="whisk c4"/>
+<line x1="245.7" y1="74.5" x2="245.7" y2="83.5" class="whisk c4"/>
+<text x="158" y="83.0" class="lab end">phyloP</text>
+<text x="670" y="83.0" class="val">−0.745</text>
+<rect x="485.6" y="102.0" width="55.1" height="14" class="bar c1"/>
+<line x1="464.0" y1="109.0" x2="611.6" y2="109.0" class="whisk c1"/>
+<line x1="464.0" y1="104.5" x2="464.0" y2="113.5" class="whisk c1"/>
+<line x1="611.6" y1="104.5" x2="611.6" y2="113.5" class="whisk c1"/>
+<text x="158" y="113.0" class="lab end">Enformer</text>
+<text x="670" y="113.0" class="val">0.156</text>
+<rect x="485.6" y="132.0" width="49.4" height="14" class="bar c1"/>
+<line x1="471.1" y1="139.0" x2="600.7" y2="139.0" class="whisk c1"/>
+<line x1="471.1" y1="134.5" x2="471.1" y2="143.5" class="whisk c1"/>
+<line x1="600.7" y1="134.5" x2="600.7" y2="143.5" class="whisk c1"/>
+<text x="158" y="143.0" class="lab end">Borzoi</text>
+<text x="670" y="143.0" class="val">0.140</text>
+<rect x="485.6" y="162.0" width="55.0" height="14" class="bar c1"/>
+<line x1="454.1" y1="169.0" x2="623.1" y2="169.0" class="whisk c1"/>
+<line x1="454.1" y1="164.5" x2="454.1" y2="173.5" class="whisk c1"/>
+<line x1="623.1" y1="164.5" x2="623.1" y2="173.5" class="whisk c1"/>
+<text x="158" y="173.0" class="lab end">ChromBPNet</text>
+<text x="670" y="173.0" class="val">0.156</text>
+<rect x="441.6" y="192.0" width="44.0" height="14" class="bar c3"/>
+<line x1="389.2" y1="199.0" x2="502.3" y2="199.0" class="whisk c3"/>
+<line x1="389.2" y1="194.5" x2="389.2" y2="203.5" class="whisk c3"/>
+<line x1="502.3" y1="194.5" x2="502.3" y2="203.5" class="whisk c3"/>
+<text x="158" y="203.0" class="lab end">Fable 5.1 / Opus 5*</text>
+<text x="670" y="203.0" class="val">−0.125</text>
+<rect x="485.4" y="222.0" width="0.1" height="14" class="bar c3"/>
+<line x1="418.6" y1="229.0" x2="552.5" y2="229.0" class="whisk c3"/>
+<line x1="418.6" y1="224.5" x2="418.6" y2="233.5" class="whisk c3"/>
+<line x1="552.5" y1="224.5" x2="552.5" y2="233.5" class="whisk c3"/>
+<text x="158" y="233.0" class="lab end">Opus 5</text>
+<text x="670" y="233.0" class="val">0.000</text>
+<rect x="485.6" y="252.0" width="26.4" height="14" class="bar c3"/>
+<line x1="444.1" y1="259.0" x2="576.9" y2="259.0" class="whisk c3"/>
+<line x1="444.1" y1="254.5" x2="444.1" y2="263.5" class="whisk c3"/>
+<line x1="576.9" y1="254.5" x2="576.9" y2="263.5" class="whisk c3"/>
+<text x="158" y="263.0" class="lab end">Sonnet 5</text>
+<text x="670" y="263.0" class="val">0.075</text>
+<rect x="456.7" y="282.0" width="28.9" height="14" class="bar c2"/>
+<line x1="407.7" y1="289.0" x2="501.8" y2="289.0" class="whisk c2"/>
+<line x1="407.7" y1="284.5" x2="407.7" y2="293.5" class="whisk c2"/>
+<line x1="501.8" y1="284.5" x2="501.8" y2="293.5" class="whisk c2"/>
+<text x="158" y="293.0" class="lab end">Evo 2</text>
+<text x="670" y="293.0" class="val">−0.082</text>
+<rect x="457.8" y="312.0" width="27.8" height="14" class="bar c2"/>
+<line x1="415.2" y1="319.0" x2="503.0" y2="319.0" class="whisk c2"/>
+<line x1="415.2" y1="314.5" x2="415.2" y2="323.5" class="whisk c2"/>
+<line x1="503.0" y1="314.5" x2="503.0" y2="323.5" class="whisk c2"/>
+<text x="158" y="323.0" class="lab end">HyenaDNA</text>
+<text x="670" y="323.0" class="val">−0.079</text>
+</svg>
+<figcaption><b>Figure 2.</b> Adversarial half: conservation inverts, and no model has an element-bootstrap 95% interval excluding zero. The same measure where conservation points the wrong way. Conservation reaches about &minus;0.75, as designed. The supervised models sit near +0.15, but every interval includes zero once elements rather than variants are resampled. With 23 elements this test has little power, so the signal is unestablished rather than absent. *Fable&nbsp;5.1, with Claude Opus&nbsp;5 answering the 202 prompts Fable declined.</figcaption>
+</figure>
+
+  
+    <h4>Does the ranking survive other measures?</h4>
+    <div class="tbl">
+        <table>
+          <caption>Results under four measures. Top-decile precision asks: of the variants a model puts in its own top 10%, how many are in the measured top 10%? Chance is 0.100. At n&nbsp;=&nbsp;300 it is a count out of 30 (0.200 = 6/30, 0.233 = 7/30), and element-level intervals are wide (for example 0.08&ndash;0.47 for ChromBPNet and 0.00&ndash;0.39 for Borzoi on the adversarial half), so differences in this column are not established.</caption>
+          <thead><tr><th>Model</th><th>Half</th><th class="r">Spearman</th><th class="r">Pearson</th><th class="r">Kendall</th><th class="r">Top-decile precision</th></tr></thead>
+          <tbody>
+            <tr><td>Enformer</td><td>concordant</td><td class="r v">+0.470</td><td class="r v">+0.181</td><td class="r v">+0.316</td><td class="r v">0.233</td></tr>
+            <tr><td>Enformer</td><td>adversarial</td><td class="r v">+0.156</td><td class="r v">+0.115</td><td class="r v">+0.103</td><td class="r v">0.200</td></tr>
+            <tr><td>ChromBPNet</td><td>adversarial</td><td class="r v">+0.156</td><td class="r v" style="color:var(--good)">+0.267</td><td class="r v">+0.105</td><td class="r v" style="color:var(--good)">0.233</td></tr>
+            <tr><td>Borzoi</td><td>adversarial</td><td class="r v">+0.140</td><td class="r v">+0.154</td><td class="r v">+0.092</td><td class="r v">0.200</td></tr>
+            <tr class="rule-top"><td>Evo 2</td><td>adversarial</td><td class="r v">&minus;0.082</td><td class="r v">&minus;0.089</td><td class="r v">&minus;0.056</td><td class="r v" style="color:var(--bad)">0.000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The ordering mostly holds, but one row flips it. Enformer and ChromBPNet tie on Spearman at 0.156, yet ChromBPNet&rsquo;s Pearson correlation is more than double (+0.267 against +0.115) and it places one more variant in the measured top decile (7 against 6 of 30). Rank correlation depends only on the order of the predictions, with each variant&rsquo;s contribution growing with how far it is displaced; Pearson correlation also depends on the numerical spacing of the predictions and the percentile labels. Because the ground truth here is a within-score-set percentile label rather than a raw effect size, the gap between the two measures reflects the shape of each model&rsquo;s predicted distribution, not accuracy in physical effect size.</p>
+      <p>Evo&nbsp;2&rsquo;s top-decile precision of 0.000 means that none of the 30 adversarial variants it ranked highest fell in the measured top 10%, a separate property of the ranking from its near-zero overall correlation.</p>
+    <h4>What happens without the quadrant selection?</h4>
+    <p>The quadrants are built by selection, and selection can manufacture contrasts. As a check, four of the five sequence models were scored on 150 further variants from the same 23 score sets, drawn without regard to conservation or effect size. This is an unselected sample from the same score sets, not a representative sample of genome-wide variation: its mean phyloP is 0.71 against 1.37 in the benchmark, so the benchmark over-represents strong conservation by design. HyenaDNA was not re-run.</p>
+    <div class="tbl">
+      <table>
+        <caption>Unselected variants, n&nbsp;=&nbsp;150 across 23 elements. Spearman &rho; against the same within-score-set percentile label, with 95% intervals resampling whole elements. Colour marks the intervals that exclude zero.</caption>
+        <thead><tr><th>Predictor</th><th class="r">&rho;</th><th class="r">Element CI</th></tr></thead>
+        <tbody>
+          <tr><td>phastCons <span class="q">(conservation)</span></td><td class="r v">&minus;0.034</td><td class="r ci">&minus;0.207 to 0.132</td></tr>
+          <tr><td>phyloP <span class="q">(conservation)</span></td><td class="r v">&minus;0.043</td><td class="r ci">&minus;0.208 to 0.143</td></tr>
+          <tr class="rule-top"><td>Enformer</td><td class="r v" style="color:var(--good)">0.198</td><td class="r ci">0.004&ndash;0.348</td></tr>
+          <tr><td>Borzoi</td><td class="r v" style="color:var(--good)">0.206</td><td class="r ci">0.007&ndash;0.359</td></tr>
+          <tr><td>ChromBPNet</td><td class="r v">0.032</td><td class="r ci">&minus;0.215 to 0.226</td></tr>
+          <tr class="rule-top"><td>Evo 2, 7B</td><td class="r v">0.023</td><td class="r ci">&minus;0.148 to 0.191</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Two things follow. First, in this unselected sample conservation carries no detectable information about effect magnitude within these elements, which is consistent with the concordant-half figures being produced largely by the selection itself. Second, the two broad supervised models land between their concordant and adversarial figures, as they should if the quadrants are behaving as designed, and their intervals only narrowly exclude zero, which is nominal evidence given the number of analyses run. ChromBPNet, level with the others on the adversarial half, falls to zero here; with 150 variants that difference is not itself established. Evo&nbsp;2 stays at zero.</p>
+  </section>
+
+
+
+
+  <section>
+    <div class="shead"><span class="n">4</span><h2>Models and scoring</h2></div>
+    <details class="meth"><summary>Checkpoints, scoring and metric definitions</summary>
+    <div class="sub">
+      <h4>The three model families</h4>
+      <p>The eight models fall into three families. Family membership tracks the results here more closely than parameter count does, though with eight models and two tasks that is an observation rather than a tested claim.</p>
+      <div class="tbl">
+        <table>
+          <caption>All run zero-shot. The five sequence models ran on rented GPUs from published weights; the three text models were accessed through Anthropic&rsquo;s API. Licences for the five sequence models were reviewed in October 2026 for the uses made here; this is our reading of the published terms, not a legal opinion, and terms for code, weights and outputs can differ. SpliceAI was excluded on licence grounds. AlphaGenome was not used because, at the time of the runs, the access route available to us carried terms restricting commercial use; commercial access is now offered through Google Cloud under separate terms, which we did not assess.</caption>
+          <thead><tr><th>Model</th><th>Family</th><th>Trained to predict</th></tr></thead>
+          <tbody>
+            <tr><td>ChromBPNet <a href="#r4">[4]</a></td><td>Supervised</td><td>Base-resolution ATAC signal, one cell type</td></tr>
+            <tr><td>Borzoi <a href="#r5">[5]</a></td><td>Supervised</td><td>7,611 tracks: RNA-seq, CAGE (cap analysis of gene expression), DNase, ATAC-seq, ChIP-seq (chromatin immunoprecipitation)</td></tr>
+            <tr><td>Enformer <a href="#r6">[6]</a></td><td>Supervised</td><td>5,313 CAGE, DNase/ATAC and ChIP-seq tracks</td></tr>
+            <tr><td>Evo 2, 7B <a href="#r7">[7]</a></td><td>Self-supervised</td><td>The next DNA token</td></tr>
+            <tr><td>HyenaDNA <a href="#r8">[8]</a></td><td>Self-supervised</td><td>The next DNA base</td></tr>
+            <tr class="rule-top"><td>Claude Sonnet&nbsp;5, Opus&nbsp;5, Fable&nbsp;5.1</td><td>Text</td><td>The next token</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Supervised</strong> models were trained on experimental output, so you can ask them what signal a sequence produces and diff the two alleles. <strong>Self-supervised</strong> models know only sequence; all you can ask is how surprising a string of DNA looks, which carries no assay, no tissue and no direction. That is a property of the scoring method rather than of the architectures: a likelihood difference is signed, but its sign does not directly specify increased or decreased regulatory activity, and this is why the DNA language models here are scored on magnitude alone. Other scoring schemes, or fine-tuning on labelled data, could give these same models a directional output; we did not test any.</p>
+      <p>The three <strong>text</strong> models do not process DNA as a sequence model does: they receive the variant, including 201&nbsp;bp of sequence, as text in a prompt and answer through a schema-constrained tool call. They are a reference point, not a like-for-like comparison.</p>
+
+      <h4>Scoring, and what each number means</h4>
+      <div class="tbl">
+        <table>
+          <caption>What each quantity means in practice, and what value corresponds to no skill at all.</caption>
+          <thead><tr><th>Measure</th><th>What it means operationally</th><th class="r">No skill</th><th class="r">Perfect</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Spearman &rho;</strong><br><span class="q">rank correlation coefficient</span></td><td>How well the model&rsquo;s ordering of variants by predicted effect matches the measured ordering. Only the order matters, not the values.</td><td class="r v">0.00</td><td class="r v">1.00</td></tr>
+            <tr><td><strong>Pearson <i class="sp">r</i></strong></td><td>Linear association between prediction values and percentile labels; it does not establish calibrated effect-size accuracy.</td><td class="r v">0.00</td><td class="r v">1.00</td></tr>
+            <tr><td><strong>Top-decile precision</strong></td><td>Of the variants a model places in its own top 10%, the fraction that genuinely sit in the measured top 10%.</td><td class="r v">0.100</td><td class="r v">1.000</td></tr>
+            <tr><td><strong>95% confidence interval</strong></td><td>An estimate of the uncertainty in a performance statistic, obtained by resampling the items with replacement. It reflects sampling variation among these items under the resampling assumptions; it is not a prediction of performance on other datasets.</td><td class="r v">n/a</td><td class="r v">n/a</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Zero-shot</strong> is the other term worth stating plainly: no model was trained, fine-tuned or calibrated on either task. Each was given the sequence (or, for the text models, a description of the variant) and its existing weights were used unchanged. These numbers therefore describe the models as shipped. They are not guaranteed lower bounds on what the same architectures could achieve: fine-tuning or recalibration might raise them, might leave them unchanged, and might reorder them, and none of that was tested.</p>
+      <p>This task is a ranking problem and is reported as Spearman &rho;, with Pearson <i class="sp">r</i>, Kendall &tau; and top-decile precision added in &sect;3 as a robustness check.</p>
+
+      <p>Bootstrap intervals are 95% percentile intervals from 4,000 resamples. Two are reported throughout: one resampling individual variants, and one resampling the 23 regulatory elements with replacement; each element is a distinct locus and a single score set, so this is also a locus-level bootstrap. The element-level interval is the appropriate one, because variants within an element share sequence context and assay conditions and are not independent. No correction for multiple comparisons is applied, so all significance statements are nominal.</p>
+
+      <h4>What was actually run</h4>
+      <p>The figures above depend on choices that are easy to leave implicit, so they are stated here. Both tasks run the published weights unchanged, on rented GPUs for the five sequence models and through Anthropic&rsquo;s API for the three text models.</p>
+      <div class="tbl">
+        <table class="wide fixed">
+          <colgroup><col style="width:15%"><col style="width:31%"><col style="width:16%"><col style="width:38%"></colgroup>
+          <caption>Checkpoints and allele scoring. Exact formulas follow the table. Window is the input context supplied to the model in base pairs, centred on the variant.</caption>
+          <thead><tr><th>Model</th><th>Checkpoint</th><th class="r">Window</th><th>Allele score</th></tr></thead>
+          <tbody>
+            <tr><td>ChromBPNet</td><td><code>ENCFF142IOR</code>, ENCODE GM12878 ATAC bundle, bias-corrected model, 5 folds averaged</td><td class="r n">2,114&nbsp;bp</td><td>difference in predicted log total counts (natural log), alternate minus reference, after averaging each allele&rsquo;s log counts across the five folds; absolute value for magnitude</td></tr>
+            <tr><td>Borzoi</td><td><code>johahi/borzoi-replicate-{0&ndash;3}</code>, 4 replicates averaged</td><td class="r n">524,288&nbsp;bp</td><td>absolute change in predicted signal, averaged over the variant&rsquo;s 32&nbsp;bp output bin and one bin either side, then over all 3,725 RNA, CAGE, DNase and ATAC tracks; raw outputs, forward strand, replicates averaged. Tracks are not matched to the reporter cell type</td></tr>
+            <tr><td>Enformer</td><td><code>EleutherAI/enformer-official-rough</code></td><td class="r n">196,608&nbsp;bp</td><td>as Borzoi, over the variant&rsquo;s 128&nbsp;bp output bin and one bin either side, then over all 1,322 CAGE, DNase and ATAC tracks</td></tr>
+            <tr><td>Evo 2</td><td>Evo 2, 7B</td><td class="r n">201&nbsp;bp</td><td>absolute difference in mean per-token log-likelihood between alternate and reference, over the whole 201&nbsp;bp item sequence, forward strand</td></tr>
+            <tr><td>HyenaDNA</td><td><code>LongSafari/hyenadna-medium-160k-seqlen-hf</code></td><td class="r n">8,192&nbsp;bp</td><td>as Evo&nbsp;2, over an 8,192&nbsp;bp window fetched from the genome</td></tr>
+            <tr class="rule-top"><td>Claude Sonnet 5, Opus 5, Fable 5.1</td><td><code>claude-sonnet-5</code>, <code>claude-opus-5</code>, <code>claude-fable-5-1</code></td><td class="r n">201&nbsp;bp</td><td>sequence supplied as text in the prompt; a schema-constrained tool call returns a direction label with a confidence, or a predicted effect percentile (settings below)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Scoring formulas.</strong> Write <i class="sp">a</i> for the alternate and <i class="sp">r</i> for the reference sequence. For Borzoi and Enformer, each track <i class="sp">t</i> gives &Delta;<sub>t</sub> = the mean predicted signal for <i class="sp">a</i> over the variant&rsquo;s output bin and one bin either side, minus the same mean for <i class="sp">r</i>. The direction score is the mean of &Delta;<sub>t</sub> over the selected tracks; the magnitude score is the mean of |&Delta;<sub>t</sub>| over the selected tracks, so absolute values are taken per track before averaging. For Borzoi each replicate is scored this way and the four replicate scores are then averaged. For ChromBPNet, each allele&rsquo;s predicted log total count (natural log) is averaged over the five folds, &Delta; is that average for <i class="sp">a</i> minus that for <i class="sp">r</i>, and the magnitude score is |&Delta;|. For Evo&nbsp;2 and HyenaDNA, &Delta; is the mean per-token log-likelihood of <i class="sp">a</i> minus that of <i class="sp">r</i>, and the magnitude score is |&Delta;|.</p>
+      <h4>Compute</h4>
+      <p>The five sequence models were run on <strong>Modal</strong>, a serverless platform that builds a container image per model and schedules it onto a rented GPU on demand, so nothing here depends on local hardware and the runs are reproducible from the image definitions. Each model ships its own image because their dependencies conflict: ChromBPNet needs TensorFlow&nbsp;2.15, Enformer&rsquo;s PyTorch conversion is loaded with PyTorch&nbsp;2.6, because the weight-loading path in earlier versions is blocked by a security check related to CVE-2025-32434, which affects PyTorch up to 2.5.1, Evo&nbsp;2 needs a FlashAttention build pinned to its CUDA version. The three text models were not run on this infrastructure; they were called through Anthropic&rsquo;s API. The Enformer checkpoint is a community PyTorch conversion of the original TensorFlow model, whose documentation notes small numerical differences from the original; its outputs were not compared against the original implementation here.</p>
+      <div class="tbl">
+        <table>
+          <caption>Hardware per model, as declared in the runner scripts. One container is launched per model per task and holds a single GPU; tasks are dispatched together and run concurrently, so wall-clock time is set by the slowest model rather than by their sum.</caption>
+          <thead><tr><th>Model</th><th>GPU</th><th class="r">Host memory</th><th class="r">Time limit</th></tr></thead>
+          <tbody>
+            <tr><td>Enformer</td><td>NVIDIA H100</td><td class="r n">64&nbsp;GB</td><td class="r n">10&nbsp;h</td></tr>
+            <tr><td>ChromBPNet</td><td>NVIDIA A10G</td><td class="r n">32&nbsp;GB</td><td class="r n">8&nbsp;h</td></tr>
+            <tr><td>HyenaDNA</td><td>NVIDIA A10G</td><td class="r n">32&nbsp;GB</td><td class="r n">10&nbsp;h</td></tr>
+            <tr><td>Borzoi</td><td>NVIDIA H100</td><td class="r n">64&nbsp;GB</td><td class="r n">10&nbsp;h</td></tr>
+            <tr><td>Evo 2, 7B</td><td>NVIDIA H100</td><td class="r n">64&nbsp;GB</td><td class="r n">10&nbsp;h</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two details matter for cost rather than correctness. The reference genome and its index are fetched once into a shared network volume before any model starts, because fetching them inside each container would repeat a multi-gigabyte download per worker and race on the same file. And ChromBPNet and Borzoi are averages of five and four trained models respectively, so each makes several forward passes per variant where Enformer makes one.</p>
+      <p>Models were evaluated with different input contexts, chosen for these implementations: 201&nbsp;bp for Evo&nbsp;2, 2,114&nbsp;bp for ChromBPNet, 8,192&nbsp;bp for HyenaDNA, 196,608&nbsp;bp for Enformer and 524,288&nbsp;bp for Borzoi. Context length and scoring choices therefore confound comparisons between models, and sensitivity to context length was not evaluated.</p>
+      <p>Two details about coordinates. This task&rsquo;s variants are given on GRCh38 (the companion task uses GRCh37), and each window was fetched from the assembly matching its own item, so no liftover was performed. Because all five sequence models consume raw sequence rather than coordinates, the assembly affects only which bases are supplied; it does not require the model to have been trained on the same build.</p>
+      <p>The contents of the text-model prompts are summarised here because they bear on how those results should be read; the full prompt and schema text is kept with the benchmark code. Each prompt is built from an explicit allowlist, audited programmatically before the runs, and nothing outside the list reaches the model. The direction task supplies the chromosome, the genomic position on GRCh37, the reference and alternate alleles, the annotated chromatin state, the cell type, and 201&nbsp;bp of reference and alternate sequence. The magnitude task supplies the element name (for example &ldquo;<i class="sp">HBB</i> promoter&rdquo;), the chromosome and position, the alleles, 201&nbsp;bp of sequence containing the variant, and the offset of the variant within it.</p>
+      <p>Withheld in both cases are the measured value, the effect label, the conservation stratum and the phyloP and phastCons scores themselves. So no conservation score was ever shown to a model. But full coordinates were, and on the magnitude task the element name was too, and those are precisely the cues from which a model could retrieve conservation knowledge, or recognise the dataset, from memory rather than infer anything from the sequence. Withholding the coordinates and the element name would be the experiment that separated the two, and it was not run.</p>
+      <p>The text models were called once per prompt, with no retries. Sonnet&nbsp;5 and Opus&nbsp;5 ran with extended thinking disabled and a forced tool call (Opus&nbsp;5 at effort &ldquo;high&rdquo;). Fable&nbsp;5.1 allows neither, so it ran with adaptive thinking at effort &ldquo;low&rdquo; and automatic tool choice with a strict schema. For the direction task the signed score is the stated confidence (0&ndash;1), positive for &ldquo;increase&rdquo; and negative for &ldquo;decrease&rdquo;; accuracy uses the label alone. Every prompt returned a parsed answer. On the magnitude task, 202 of Fable&nbsp;5.1&rsquo;s 600 prompts were declined by its safety classifier and answered instead by Claude Opus&nbsp;5 through the API&rsquo;s server-side fallback, and 167 of Sonnet&nbsp;5&rsquo;s responses stopped at the token limit, although an answer was still parsed from each.</p>
+      <h4>Score sets</h4>
+      <div class="tbl">
+        <table class="wide">
+          <caption>The 23 MaveDB score sets, one per locus. Cell context is as recorded in MaveDB. Items is the number of benchmark variants drawn from each set (total 600).</caption>
+          <thead><tr><th>Element</th><th>Accession</th><th>Cell context</th><th class="r">Items</th></tr></thead>
+          <tbody>
+            <tr><td>ALDOB enhancer</td><td><code>urn:mavedb:00000006-a-1</code></td><td>Mouse liver, in vivo</td><td class="r n">21</td></tr>
+            <tr><td>ECR11 enhancer</td><td><code>urn:mavedb:00000007-a-1</code></td><td>Mouse liver, in vivo</td><td class="r n">32</td></tr>
+            <tr><td>BCL11A enhancer</td><td><code>urn:mavedb:00000014-a-1</code></td><td>HEL</td><td class="r n">18</td></tr>
+            <tr><td>F9 promoter</td><td><code>urn:mavedb:00000015-a-1</code></td><td>HepG2</td><td class="r n">28</td></tr>
+            <tr><td>FOXE1 promoter</td><td><code>urn:mavedb:00000016-a-1</code></td><td>HeLa</td><td class="r n">20</td></tr>
+            <tr><td>GP1BB promoter</td><td><code>urn:mavedb:00000017-a-1</code></td><td>HEL</td><td class="r n">23</td></tr>
+            <tr><td>HBB promoter</td><td><code>urn:mavedb:00000018-a-1</code></td><td>HEL</td><td class="r n">20</td></tr>
+            <tr><td>HBG1 promoter</td><td><code>urn:mavedb:00000019-a-1</code></td><td>HEL</td><td class="r n">28</td></tr>
+            <tr><td>HNF4A promoter</td><td><code>urn:mavedb:00000020-a-1</code></td><td>HEK293T</td><td class="r n">33</td></tr>
+            <tr><td>IRF4 enhancer</td><td><code>urn:mavedb:00000021-a-1</code></td><td>SK-MEL-28</td><td class="r n">26</td></tr>
+            <tr><td>IRF6 enhancer</td><td><code>urn:mavedb:00000022-a-1</code></td><td>HaCaT</td><td class="r n">39</td></tr>
+            <tr><td>LDLR promoter</td><td><code>urn:mavedb:00000023-a-2</code></td><td>HepG2 (replicate 2)</td><td class="r n">23</td></tr>
+            <tr><td>MSMB promoter</td><td><code>urn:mavedb:00000024-a-1</code></td><td>HEK293T</td><td class="r n">20</td></tr>
+            <tr><td>MYC enhancer (rs6983267)</td><td><code>urn:mavedb:00000025-a-1</code></td><td>HEK293T</td><td class="r n">34</td></tr>
+            <tr><td>MYC enhancer (rs11986220)</td><td><code>urn:mavedb:00000026-a-1</code></td><td>LNCaP</td><td class="r n">14</td></tr>
+            <tr><td>PKLR promoter</td><td><code>urn:mavedb:00000027-b-1</code></td><td>K562 (48 h)</td><td class="r n">22</td></tr>
+            <tr><td>RET enhancer</td><td><code>urn:mavedb:00000028-a-1</code></td><td>Neuro-2a</td><td class="r n">37</td></tr>
+            <tr><td>SORT1 enhancer</td><td><code>urn:mavedb:00000029-a-2</code></td><td>HepG2 (replicate 2)</td><td class="r n">39</td></tr>
+            <tr><td>TCF7L2 enhancer</td><td><code>urn:mavedb:00000030-a-1</code></td><td>MIN6</td><td class="r n">16</td></tr>
+            <tr><td>TERT promoter</td><td><code>urn:mavedb:00000031-a-1</code></td><td>HEK293T</td><td class="r n">16</td></tr>
+            <tr><td>UC88 enhancer</td><td><code>urn:mavedb:00000032-a-1</code></td><td>Neuro-2a</td><td class="r n">32</td></tr>
+            <tr><td>ZFAND3 enhancer</td><td><code>urn:mavedb:00000033-a-1</code></td><td>MIN6</td><td class="r n">34</td></tr>
+            <tr><td>ZRS enhancer</td><td><code>urn:mavedb:00000034-b-1</code></td><td>NIH3T3 (Hoxd13 + Hand2)</td><td class="r n">25</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Several things a reader would need in order to reproduce these numbers exactly are not in this document: the conservation thresholds and sampling seed that defined the quadrants; the full prompt and schema text; and the per-variant predictions themselves. These are available from the authors on request.</p>
+
+    </div>
+  </details>
+  </section>
+
+
+  <section>
+    <div class="shead"><span class="n">5</span><h2>Limitations</h2></div>
+    <ul>
+      <li><strong>Variants cluster within elements.</strong> The 600 items sit in 23 regulatory elements, so variants are not independent and variant-level intervals understate uncertainty. &sect;3 reports element-level intervals alongside them. With only 23 clusters that test has little power, which is why the adversarial-half result is reported as unestablished rather than absent.</li>
+      <li><strong>The noise floor is unmeasured.</strong> A split-replicate reliability ceiling computed from the reporter assays themselves would bound what any predictor could achieve on this data, and we did not compute one. Stratifying by the measurement&rsquo;s own <i class="sp">p</i>-value is not a substitute, because restricting to better-measured variants shrinks the sample and narrows the predictor&rsquo;s range at the same time.</li>
+      <li><strong>Percentile labels are not calibrated effect sizes.</strong> Ground truth is a rank within each score set, so a correlation against it measures agreement in relative ordering, not accuracy in predicting the physical size of a regulatory effect.</li>
+      <li><strong>Training-set overlap is only partly addressed.</strong> All depositions predate 2020, so the text models may have encountered these studies during training. For the supervised models, no reporter measurement was ever a training target, but the reference sequence around these loci was. Checking each variant against the published training intervals, 493 of 600 lie inside an Enformer or Borzoi training sequence; on the 107 that lie in none, &rho; pooled across halves is 0.292 for Enformer (0.104&ndash;0.463) and 0.281 for Borzoi (0.085&ndash;0.450), against 0.330 and 0.307 on all 600. Those 107 come from only four or five elements, so this is weak evidence either way rather than a clean held-out test.</li>
+      <li><strong>Zero-shot only.</strong> Nothing was fine-tuned, calibrated or task-adapted. Fine-tuning might raise these scores and might not; untested, they are neither guaranteed lower bounds nor ceilings, and the ordering could change under supervision.</li>
+          </ul>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">6</span><h2>Testing the predictions experimentally</h2></div>
+    <p>On the half of this benchmark where conservation misleads, no model&rsquo;s signal survives element-level resampling, and on an unselected sample only two models show nominal evidence of a signal. For effect magnitude, then, computation can prioritise but cannot decide. The open questions are experimental ones.</p>
+    <div class="tbl">
+      <table class="fixed">
+        <colgroup><col style="width:42%"><col style="width:58%"></colgroup>
+        <caption>Open questions from this report and assays that could address them.</caption>
+        <thead><tr><th>Open question</th><th>Assay</th></tr></thead>
+        <tbody>
+            <tr><td>How large is the effect, measured directly?</td><td><strong>Reporter gene assays</strong> on variant libraries built through <strong>gene synthesis and cloning</strong>, with replicates designed in</td></tr>
+            <tr><td>What is the noise floor of the measurement? (unmeasured, &sect;5)</td><td>Replicated <strong>reporter gene assays</strong> in <strong>stable reporter cell lines</strong>, giving a split-replicate reliability ceiling</td></tr>
+            <tr><td>Does an episomal reporter effect hold at the endogenous locus?</td><td><strong>CRISPR knock-in</strong> of the variant, read out by <strong>bulk RNA-seq</strong> or targeted <strong>qPCR</strong>, in independent genotype-verified clones with matched unedited controls and biological replicates</td></tr>
+            <tr><td>Do candidate factors bind differently at a discordant site, and is local accessibility altered?</td><td><strong>ChIP-seq</strong>, <strong>CUT&amp;RUN</strong> or <strong>CUT&amp;Tag</strong> for candidate factors, and <strong>ATAC-seq</strong> for accessibility</td></tr>
+            <tr><td>Does the effect size depend on cell context?</td><td>The same assays in <strong>iPSC-derived</strong> neuronal, cardiac, hepatic or pancreatic cells, or in <strong>organoid</strong> models</td></tr>
+            <tr><td>Which parts of an element matter at its native locus?</td><td><strong>Pooled CRISPR interference or activation screens</strong> tiled across the element (these perturb regions; testing exact substitutions needs a variant-editing design)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">7</span><h2>Acknowledgments</h2></div>
+    <p><a href="https://sayaneshome.github.io">Sayane Shome</a> conceived, designed the benchmark and formulated the evaluation tasks. I thank Daniel Nachun and Lei Xue (Stanford University) for reviewing the study design and for constructive feedback that strengthened it. AI assistance was used in writing and editing this report.</p>
+  </section>
+
+  <section>
+    <div class="shead"><span class="n">8</span><h2>References</h2></div>
+    <div class="refs">
+      <div id="r1"><span class="m">1</span><p><b>Kircher M, Xiong C, Martin B, <i class="sp">et al.</i></b> Saturation mutagenesis of twenty disease-associated regulatory elements at single base-pair resolution. <i class="sp">Nature Communications</i> 2019;10:3583. <code>doi:10.1038/s41467-019-11526-w</code>. The originating measurements for 21 of the 23 score sets used here.</p></div>
+      <div id="r2"><span class="m">2</span><p><b>Rubin AF, Stone J, Bianchi AH, <i class="sp">et al.</i></b> MaveDB 2024: a curated community database with over seven million variant effects from multiplexed functional assays. <i class="sp">Genome Biology</i> 2025;26:13. <code>api.mavedb.org</code>; 23 saturation-mutagenesis score sets, 32,079 mapped SNVs retrieved.</p></div>
+      <div id="r3"><span class="m">3</span><p><b>UCSC Genome Browser.</b> phyloP100way and phastCons100way conservation tracks, hg38. <code>api.genome.ucsc.edu</code>.</p></div>
+      <div id="r4"><span class="m">4</span><p><b>Pampari A, <i class="sp">et al.</i></b> ChromBPNet: bias-factorized, base-resolution deep learning models of chromatin accessibility. <i class="sp">bioRxiv</i> 2024. <code>doi:10.1101/2024.12.25.630221</code>. Weights: ENCODE <code>ENCFF142IOR</code>, from GM12878 ATAC-seq (<code>ENCSR389HIH</code>), a lymphoblastoid context matched to but not identical with the pooled cell lines of Tehranchi <i class="sp">et al.</i> (Part&nbsp;I, reference&nbsp;1).</p></div>
+      <div id="r5"><span class="m">5</span><p><b>Linder J, Srivastava D, Yuan H, <i class="sp">et al.</i></b> Predicting RNA-seq coverage from DNA sequence as a unifying model of gene regulation. <i class="sp">Nature Genetics</i> 2025;57:949&ndash;961. <code>doi:10.1038/s41588-024-02053-6</code>.</p></div>
+      <div id="r6"><span class="m">6</span><p><b>Avsec &Zcaron;, Agarwal V, Visentin D, <i class="sp">et al.</i></b> Effective gene expression prediction from sequence by integrating long-range interactions. <i class="sp">Nature Methods</i> 2021;18:1196&ndash;1203.</p></div>
+      <div id="r7"><span class="m">7</span><p><b>Brixi G, Durrant MG, Ku J, <i class="sp">et al.</i></b> Genome modelling and design across all domains of life with Evo&nbsp;2. <i class="sp">Nature</i> 2026. <code>doi:10.1038/s41586-026-10176-5</code>. Weights: <code>github.com/arcinstitute/evo2</code>.</p></div>
+      <div id="r8"><span class="m">8</span><p><b>Nguyen E, Poli M, Faizi M, <i class="sp">et al.</i></b> HyenaDNA: long-range genomic sequence modeling at single nucleotide resolution. <i class="sp">NeurIPS</i> 2023.</p></div>
+      <div id="r9"><span class="m">9</span><p><b>Patwardhan RP, Hiatt JB, Witten DM, <i class="sp">et al.</i></b> Massively parallel functional dissection of mammalian enhancers in vivo. <i class="sp">Nature Biotechnology</i> 2012;30:265&ndash;270. <code>doi:10.1038/nbt.2136</code>. The originating measurements for the <i class="sp">ALDOB</i> and ECR11 score sets.</p></div>
+    </div>
+  </section>
+
+
+</div>

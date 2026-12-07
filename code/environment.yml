@@ -1,0 +1,54 @@
+# Conda environment for the genomics eval programme (local side only).
+#
+#     cd <repo>/code
+#     conda env create -f environment.yml
+#     conda activate evals
+#     modal setup
+#
+# This is the COMPLETE local dependency set: the Modal CLI, the merge/rescore
+# step, and eval_harness.py. The heavy scientific stacks (torch,
+# borzoi-pytorch, evo2, tensorflow, spliceai) are deliberately NOT here - they
+# are declared inside the Modal images and built on Modal's GPU workers. Do not
+# add them to this file; several have no usable macOS/CPU build and Evo 2
+# requires CUDA at install time. See README.md.
+#
+# Verified: merge_neural_baselines.py runs end-to-end, and all four local
+# modules import, in a clean Python 3.11 environment holding only numpy,
+# pandas and scipy.
+
+name: evals
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.11
+
+  # Scientific core - eval_harness.py, common.py, merge_neural_baselines.py.
+  #
+  # numpy is deliberately UNPINNED. An earlier version of this file pinned
+  # `numpy<2`, which is wrong for the local env and produced:
+  #     ImportError: numpy._core.multiarray failed to import
+  #     AttributeError: module 'numpy._globals' has no attribute '_signature_descriptor'
+  # conda-forge resolved pandas 3.x (compiled against numpy 2) on top of numpy
+  # 1.26, an ABI mismatch. `numpy<2` is pinned only INSIDE the three container
+  # images (Borzoi, Evo 2, SpliceAI) - borzoi-pytorch and tensorflow 2.15
+  # require it; it has no business here. Let the solver pick a consistent pair.
+  # Our code uses no numpy-1-only or pandas-2-only API and is verified on
+  # numpy 2 + pandas 3.
+  - numpy
+  - pandas>=1.5
+  - scipy>=1.9
+
+  # pip-only packages
+  - pip
+  - pip:
+      # the CLI that launches all three GPU runners
+      - modal>=0.64
+
+      # OPTIONAL - only for the AlphaGenome arm (API-gated, no GPU needed).
+      # Needs a free research key from
+      # https://deepmind.google.com/science/alphagenome exported as
+      # ALPHAGENOME_API_KEY. The SDK call site in alphagenome_client.py could
+      # not be executed where it was written, so run `--selftest` first.
+      # - alphagenome

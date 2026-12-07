@@ -1,0 +1,10 @@
+items: 1000  scored by both: 995  (strong 498, weak 497)
+
+AUROC, strong vs weak caQTL (0.5 = no separation)
+  ChromBPNet |logFC|, 5-fold average       0.622  [0.587, 0.657]
+  ChromBPNet |logFC|, out-of-fold only     0.623  [0.589, 0.657]
+  phyloP (conservation)                    0.511  [0.475, 0.547]
+
+paired, ChromBPNet (average) - phyloP: +0.111 [+0.064, +0.160]  p=0.0000
+
+median |logFC|: strong 0.085  weak 0.038

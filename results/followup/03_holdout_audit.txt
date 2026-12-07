@@ -1,0 +1,8 @@
+600 variants across 22 chromosomes
+variants per chromosome: chr1=46, chr10=30, chr11=24, chr12=27, chr13=16, chr14=23, chr15=18, chr16=24, chr17=26, chr18=16, chr19=26, chr2=52, chr20=16, chr21=8, chr22=20, chr3=32, chr4=25, chr5=34, chr6=51, chr7=30, chr8=26, chr9=30
+
+No --folds supplied, so only the per-chromosome breakdown is shown.
+Fetch the split definitions first:
+  ChromBPNet  the fold JSONs inside the ENCFF142IOR bundle already downloaded
+  Enformer    https://storage.googleapis.com/basenji_barnyard/data/human/sequences.bed
+  Borzoi      https://github.com/calico/borzoi  (data/sequences.bed per fold)

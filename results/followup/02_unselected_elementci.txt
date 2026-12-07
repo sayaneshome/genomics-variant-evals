@@ -1,0 +1,6 @@
+Enformer   rho=+0.198  element CI [+0.004,+0.348]
+Borzoi     rho=+0.173  element CI [-0.033,+0.332]
+ChromBPNet rho=+0.032  element CI [-0.215,+0.226]
+Evo 2      rho=+0.023  element CI [-0.148,+0.191]
+phyloP     rho=-0.043  element CI [-0.208,+0.143]
+phastCons  rho=-0.034  element CI [-0.207,+0.132]

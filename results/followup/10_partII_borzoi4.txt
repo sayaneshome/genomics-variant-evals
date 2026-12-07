@@ -1,0 +1,6 @@
+concordant  rep0: rho 0.437 varCI [0.34  0.522] elCI [0.321 0.552] pearson +0.169 kendall +0.291 topdec 0.233
+concordant  4rep: rho 0.441 varCI [0.35  0.525] elCI [0.317 0.574] pearson +0.165 kendall +0.297 topdec 0.267
+adversarial rep0: rho 0.148 varCI [0.037 0.257] elCI [-0.037  0.338] pearson +0.137 kendall +0.096 topdec 0.200
+adversarial 4rep: rho 0.140 varCI [0.029 0.25 ] elCI [-0.041  0.326] pearson +0.154 kendall +0.092 topdec 0.200
+G12U per-rep: [np.float64(0.173), np.float64(0.187), np.float64(0.175), np.float64(0.21)]
+G12U Borzoi4 rho=0.206 element CI [0.007 0.359]

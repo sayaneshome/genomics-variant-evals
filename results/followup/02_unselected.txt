@@ -1,0 +1,26 @@
+================================================================
+PHASE 1  what the unselected set is
+================================================================
+unselected set: n=150
+  phyloP             mean=+0.711  quartiles -0.243 / +0.192 / +1.035
+  |measured effect|  mean=+0.198  quartiles +0.040 / +0.090 / +0.190
+  percentile label   mean=+0.549  quartiles +0.327 / +0.577 / +0.750
+
+how the selection skewed the benchmark set:
+  phyloP      unselected mean +0.711   benchmark mean +1.373
+  |effect|    unselected mean +0.198   benchmark mean +0.403
+  The benchmark set is bimodal by construction; the unselected set should not be.
+
+================================================================
+PHASE 2  model scores on it
+================================================================
+  Enformer     n= 150  rho=+0.198  p=0.0154
+  Borzoi       n= 150  rho=+0.173  p=0.0347
+  ChromBPNet   n= 150  rho=+0.032  p=0.695
+  Evo 2        n= 150  rho=+0.023  p=0.783
+
+Compare whatever comes out against the benchmark figures:
+  concordant half  Enformer +0.470  Borzoi +0.437  ChromBPNet +0.369  Evo 2 +0.048
+  adversarial half Enformer +0.156  Borzoi +0.148  ChromBPNet +0.156  Evo 2 -0.082
+  A natural set should land between the two halves if the quadrants are
+  doing what they were designed to do.

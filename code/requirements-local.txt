@@ -1,0 +1,39 @@
+# Local requirements for the genomics eval programme.
+#
+# PREFERRED ROUTE IS CONDA - see environment.yml, which creates the env `evals`:
+#
+#     cd <repo>/code
+#     conda env create -f environment.yml && conda activate evals
+#
+# This file is the pip equivalent of that same set, for use outside conda:
+#
+#     pip install -r requirements-local.txt
+#
+# This is the COMPLETE list for everything that runs on your own machine:
+# the Modal CLI, merge_neural_baselines.py, and eval_harness.py. The heavy
+# scientific stacks (torch, borzoi-pytorch, evo2, tensorflow, spliceai) are
+# NOT here and must not be installed locally - they are declared inside the
+# Modal images and built on Modal's GPU workers. See README.md.
+#
+# Python 3.10-3.12. Derived from the actual module imports, and verified by
+# running merge_neural_baselines.py in a clean 3.11 environment containing
+# only numpy, pandas and scipy.
+
+# --- scientific core: eval_harness.py, common.py, merge_neural_baselines.py
+#
+# numpy is deliberately UNPINNED here. `numpy<2` is pinned only inside the
+# three container images (Borzoi, Evo 2, SpliceAI); pinning it locally alongside a
+# pandas 3.x wheel built against numpy 2 causes
+# "ImportError: numpy._core.multiarray failed to import".
+numpy
+pandas>=1.5
+scipy>=1.9
+
+# --- remote execution: the `modal` CLI used by all three GPU runners
+modal>=0.64
+
+# --- OPTIONAL: only for the AlphaGenome arm (API-gated, no GPU needed).
+# Needs a free research key from https://deepmind.google.com/science/alphagenome
+# exported as ALPHAGENOME_API_KEY. The SDK call site in alphagenome_client.py
+# could not be executed where it was written, so run `--selftest` first.
+# alphagenome

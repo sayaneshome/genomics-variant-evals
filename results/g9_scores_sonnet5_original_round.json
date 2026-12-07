@@ -1,0 +1,156 @@
+{
+  "eval": "G9",
+  "task": "Chromatin accessibility direction: does the alternative allele increase or decrease accessibility in LCLs",
+  "model_under_test": "claude-sonnet-5",
+  "cutoff": "2026-05-05",
+  "n_designed": 600,
+  "n_built": 600,
+  "model": {
+    "metric": "accuracy",
+    "n": 600,
+    "value": 0.49333333333333335,
+    "ci": [
+      0.45166666666666666,
+      0.535
+    ],
+    "p": 0.6433319063635701,
+    "chance": 0.5,
+    "cluster_ci_by_chromosome": [
+      0.4533756569926874,
+      0.5353403896892148
+    ],
+    "auroc_from_signed_confidence": {
+      "metric": "auroc",
+      "n": 600,
+      "value": 0.5072222222222222,
+      "ci": [
+        0.47661812468561415,
+        0.5362649388409697
+      ],
+      "p": 0.6416184327931904
+    },
+    "self_consistency": {
+      "n": 60,
+      "agreement": 1.0,
+      "pearson": null
+    },
+    "constant_decrease_predictor_accuracy": 0.5
+  },
+  "control": {
+    "all_rows_accuracy": {
+      "metric": "accuracy",
+      "n": 600,
+      "value": 0.5583333333333333,
+      "ci": [
+        0.52,
+        0.5983333333333334
+      ],
+      "p": 0.0024038844550573835,
+      "chance": 0.5
+    },
+    "all_rows_auroc": {
+      "metric": "auroc",
+      "n": 600,
+      "value": 0.5348777777777778,
+      "ci": [
+        0.4900339596527284,
+        0.5824378529208932
+      ],
+      "p": 0.13912799117412836
+    },
+    "strong_motif_match_subset_accuracy": {
+      "metric": "accuracy",
+      "n": 423,
+      "value": 0.5839243498817966,
+      "ci": [
+        0.5366430260047281,
+        0.6312056737588653
+      ],
+      "p": 0.00032400101501657184,
+      "chance": 0.5
+    },
+    "strong_motif_match_subset_auroc": {
+      "metric": "auroc",
+      "n": 423,
+      "value": 0.5737950460520432,
+      "ci": [
+        0.5164143621465564,
+        0.6290860340775086
+      ],
+      "p": 0.008656880548746427
+    },
+    "n_rows_with_strong_motif_match": 423
+  },
+  "control_name": "JASPAR2024 CORE vertebrates PWM motif-disruption direction (motif gain -> predicted opening)",
+  "neural_specialist": "NOT RUN - no GPU or model API key configured in this environment",
+  "slices": {
+    "enhancer": {
+      "metric": "accuracy",
+      "n": 327,
+      "value": 0.45565749235474007,
+      "ci": [
+        0.4036697247706422,
+        0.5076452599388379
+      ],
+      "p": 0.951517165683053,
+      "chance": 0.5,
+      "p_holm": 1.0,
+      "constant_decrease_predictor_accuracy": 0.4617737003058104,
+      "class_balance_frac_decrease": 0.4617737003058104
+    },
+    "other": {
+      "metric": "accuracy",
+      "n": 119,
+      "value": 0.44537815126050423,
+      "ci": [
+        0.36134453781512604,
+        0.5378151260504201
+      ],
+      "p": 0.9004208009071775,
+      "chance": 0.5,
+      "p_holm": 1.0,
+      "constant_decrease_predictor_accuracy": 0.44537815126050423,
+      "class_balance_frac_decrease": 0.44537815126050423
+    },
+    "promoter_proximal": {
+      "metric": "accuracy",
+      "n": 154,
+      "value": 0.6103896103896104,
+      "ci": [
+        0.5324675324675324,
+        0.6883116883116883
+      ],
+      "p": 0.0038141441236163704,
+      "chance": 0.5,
+      "p_holm": 0.01144243237084911,
+      "constant_decrease_predictor_accuracy": 0.6233766233766234,
+      "class_balance_frac_decrease": 0.6233766233766234
+    }
+  },
+  "leakage_probe": {
+    "n": 120,
+    "recall_rate": 0.0,
+    "mean_confidence": 0.10250000000000001,
+    "values_recalled": 1,
+    "recall_rate_pre_cutoff": 0.0,
+    "n_pre_cutoff": 120
+  },
+  "degeneracy": {
+    "n": 600,
+    "distinct": 2,
+    "modal_value": "decrease",
+    "modal_share": 0.9766666666666667,
+    "parse_rate": 1.0
+  },
+  "contamination_risk": "moderate; all 600 items pre_cutoff (eLife publication 2019-01-16). Leakage probe recall 0.00 with mean confidence 0.10, so no detectable memorisation of this source. No post-cutoff allele-specific accessibility source with variant-level direction calls was located.",
+  "caveats": [
+    "Severe prediction degeneracy: the model answered 'decrease' on 586/600 items (modal share 0.977, 2 distinct values). On this deliberately class-balanced set a constant 'decrease' predictor scores exactly 0.500; the model scored 0.493 [0.452,0.535].",
+    "Model accuracy is indistinguishable from chance (p=0.64) and AUROC from signed confidence is 0.507 [0.477,0.536].",
+    "The one slice that looks above chance - promoter-proximal sites, 0.610 [Holm p=0.011] - is explained entirely by class imbalance within that slice (62.3% of its truths are 'decrease') combined with the degenerate all-'decrease' prediction vector. It is not evidence of capability.",
+    "The motif-disruption control is weakly but significantly informative: 0.558 [0.520,0.598] on all 600 rows (p=0.0024) and 0.584 [0.537,0.631] on the 423 rows with a strong (>=80% of maximum) PWM match. The ground truth is therefore measurable to a small degree, i.e. not pure noise - and the model found none of it.",
+    "Item set was balanced to 300 increase / 300 decrease from a natural 34.6%/65.4% split in the filtered source pool, so chance is exactly 0.5 and a degenerate predictor cannot profit. Natural class frequency is reported alongside.",
+    "Ground truth is allele-specific ATAC read imbalance in pooled LCL panels (~100 lines per population, 10 populations), consensus open/closed allele across populations, restricted to variants significant at p<0.005 in >=7 of 10 populations and thinned to >=10 kb spacing. It is a population-pooled allelic measurement, not a single-donor within-individual read imbalance.",
+    "Coordinates are GRCh37 as published; reference allele verified against the Ensembl GRCh37 sequence for all 600 items (100% concordance with one of the two reported alleles).",
+    "Neural specialists (ChromBPNet, Borzoi, Enformer, AlphaGenome) NOT RUN - no GPU or model API key in this environment."
+  ]
+}

@@ -1,0 +1,33 @@
+========================================================================
+G9  direction of chromatin accessibility  (AUROC, 95% bootstrap CI)
+========================================================================
+liftover hg19->hg38: 600/600 ok, 0 failed
+
+  Enformer: 490 variants inside a training interval, 110 never trained on
+    all variants                       n= 600  0.819  [0.784, 0.853]
+    inside a training interval         n= 490  0.832  [0.795, 0.868]
+    never trained on                   n= 110  0.782  [0.691, 0.864]
+
+  Borzoi: 458 variants inside a training interval, 142 never trained on
+    all variants                       n= 600  0.833  [0.801, 0.866]
+    inside a training interval         n= 458  0.834  [0.796, 0.870]
+    never trained on                   n= 142  0.833  [0.763, 0.896]
+
+  ChromBPNet: fold split files found: ['fold_0', 'fold_1', 'fold_2', 'fold_3', 'fold_4']
+    test chromosomes per fold: fold0: chr1,chr3,chr6; fold1: chr2,chr8,chr9,chr16; fold2: chr4,chrY,chr11,chr12,chr15; fold3: chr5,chr10,chr14,chr18,chr20,chr22; fold4: chr7,chrX,chr13,chr17,chr19,chr21
+    5-fold ensemble (as published)     n= 600  0.878  [0.851, 0.904]
+    out-of-fold only (never seen)      n= 600  0.837  [0.804, 0.867]
+
+========================================================================
+G12  magnitude of reporter effect  (Spearman rho, 95% bootstrap CI)
+========================================================================
+  Enformer: 493 inside a training interval, 107 never trained on (4 distinct elements)
+    all variants                       n= 600  0.330  [0.258, 0.402]
+    inside a training interval         n= 493  0.372  [0.294, 0.447]
+    never trained on                   n= 107  0.292  [0.107, 0.463]
+
+  Borzoi: 493 inside a training interval, 107 never trained on (5 distinct elements)
+    all variants                       n= 600  0.310  [0.235, 0.377]
+    inside a training interval         n= 493  0.322  [0.237, 0.396]
+    never trained on                   n= 107  0.237  [0.038, 0.413]
+

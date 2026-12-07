@@ -1,0 +1,594 @@
+{
+ "eval": "G12",
+ "task": "Conservation-versus-function dissociation: score non-coding substitutions selected so that conservation and measured effect agree (concordant) or disagree (adversarial)",
+ "model_under_test": "claude-sonnet-5",
+ "cutoff": "2026-05-05",
+ "n_designed": 600,
+ "n_built": 600,
+ "model": {
+  "metric": "auroc_damaging_vs_tolerated",
+  "adversarial": {
+   "metric": "auroc",
+   "n": 300,
+   "value": 0.48255555555555557,
+   "ci": [
+    0.4260692714246465,
+    0.5410545564494225
+   ],
+   "p": 0.5639973350187768
+  },
+  "concordant": {
+   "metric": "auroc",
+   "n": 300,
+   "value": 0.5423777777777777,
+   "ci": [
+    0.4868049223586087,
+    0.5995297991368905
+   ],
+   "p": 0.139119845697803
+  },
+  "adversarial_spearman": {
+   "metric": "spearman",
+   "n": 300,
+   "value": -0.02664916904399578,
+   "ci": [
+    -0.13708510543470157,
+    0.08249456373089838
+   ],
+   "p": 0.6457086885417856
+  },
+  "concordant_spearman": {
+   "metric": "spearman",
+   "n": 300,
+   "value": 0.04321233262731661,
+   "ci": [
+    -0.07388808149718686,
+    0.15690996668907606
+   ],
+   "p": 0.4558587080314142
+  },
+  "unselected_reference_spearman": {
+   "metric": "spearman",
+   "n": 150,
+   "value": -0.016113362114488168,
+   "ci": [
+    -0.18106544232068886,
+    0.14348461712219654
+   ],
+   "p": 0.8448376447597882
+  },
+  "all_items": {
+   "metric": "auroc",
+   "n": 600,
+   "value": 0.5123666666666666,
+   "ci": [
+    0.4706544046038002,
+    0.5530662195072842
+   ],
+   "p": 0.5528703355523757
+  }
+ },
+ "control": {
+  "metric": "auroc_damaging_vs_tolerated",
+  "adversarial": {
+   "metric": "auroc",
+   "n": 300,
+   "value": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0760564468044718e-50
+  },
+  "concordant": {
+   "metric": "auroc",
+   "n": 300,
+   "value": 1.0,
+   "ci": [
+    1.0,
+    1.0
+   ],
+   "p": 1.075652571798346e-50
+  },
+  "adversarial_spearman": {
+   "metric": "spearman",
+   "n": 300,
+   "value": -0.7451313473393435,
+   "ci": [
+    -0.7722750130357073,
+    -0.7126467331109079
+   ],
+   "p": 2.3153653240361445e-54
+  },
+  "concordant_spearman": {
+   "metric": "spearman",
+   "n": 300,
+   "value": 0.7488392254170715,
+   "ci": [
+    0.7162566936151733,
+    0.7764988408892695
+   ],
+   "p": 3.560455300710856e-55
+  },
+  "unselected_reference_spearman": {
+   "metric": "spearman",
+   "n": 150,
+   "value": -0.04251663035277988,
+   "ci": [
+    -0.20602738586801556,
+    0.12647292095330986
+   ],
+   "p": 0.6054368967417225
+  },
+  "unselected_full_pool_spearman_phyloP_vs_effect": {
+   "n": 32079,
+   "value": 0.0813,
+   "ci": [
+    0.0706,
+    0.0919
+   ],
+   "p": 0.0,
+   "note": "computed on all 32,079 mapped MaveDB regulatory variants, no LLM involved"
+  },
+  "unselected_full_pool_auroc_phyloP": {
+   "n": 10612,
+   "value": 0.6034,
+   "ci": [
+    0.5908,
+    0.6164
+   ],
+   "p": 0.0
+  }
+ },
+ "control_name": "conservation-only predictor: phyloP100way score at the substituted base (phastCons100way reported alongside)",
+ "neural_specialist": "NOT RUN - no GPU or model API key configured in this environment",
+ "slices": {
+  "subset:adversarial": {
+   "n_items": 300,
+   "n_parsed": 300,
+   "model_spearman": {
+    "metric": "spearman",
+    "n": 300,
+    "value": -0.02664916904399578,
+    "ci": [
+     -0.13708510543470157,
+     0.08249456373089838
+    ],
+    "p": 0.6457086885417856
+   },
+   "control_spearman": {
+    "metric": "spearman",
+    "n": 300,
+    "value": -0.7451313473393435,
+    "ci": [
+     -0.7722750130357073,
+     -0.7126467331109079
+    ],
+    "p": 2.3153653240361445e-54
+   },
+   "control_phastcons_spearman": {
+    "metric": "spearman",
+    "n": 300,
+    "value": -0.7653136258426444,
+    "ci": [
+     -0.7997035657769503,
+     -0.723396285520477
+    ],
+    "p": 5.738027567850153e-59
+   },
+   "degeneracy": {
+    "n": 300,
+    "distinct": 11,
+    "modal_value": 22.0,
+    "modal_share": 0.5633333333333334,
+    "parse_rate": 1.0
+   },
+   "model_auroc_damaging": {
+    "metric": "auroc",
+    "n": 300,
+    "value": 0.48255555555555557,
+    "ci": [
+     0.4260692714246465,
+     0.5410545564494225
+    ],
+    "p": 0.5639973350187768
+   },
+   "control_auroc_damaging": {
+    "metric": "auroc",
+    "n": 300,
+    "value": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "p": 1.0760564468044718e-50
+   }
+  },
+  "subset:concordant": {
+   "n_items": 300,
+   "n_parsed": 300,
+   "model_spearman": {
+    "metric": "spearman",
+    "n": 300,
+    "value": 0.04321233262731661,
+    "ci": [
+     -0.07388808149718686,
+     0.15690996668907606
+    ],
+    "p": 0.4558587080314142
+   },
+   "control_spearman": {
+    "metric": "spearman",
+    "n": 300,
+    "value": 0.7488392254170715,
+    "ci": [
+     0.7162566936151733,
+     0.7764988408892695
+    ],
+    "p": 3.560455300710856e-55
+   },
+   "control_phastcons_spearman": {
+    "metric": "spearman",
+    "n": 300,
+    "value": 0.778135056034779,
+    "ci": [
+     0.7456582353401682,
+     0.8053459488100317
+    ],
+    "p": 3.840922920134077e-62
+   },
+   "degeneracy": {
+    "n": 300,
+    "distinct": 8,
+    "modal_value": 22.0,
+    "modal_share": 0.64,
+    "parse_rate": 1.0
+   },
+   "model_auroc_damaging": {
+    "metric": "auroc",
+    "n": 300,
+    "value": 0.5423777777777777,
+    "ci": [
+     0.4868049223586087,
+     0.5995297991368905
+    ],
+    "p": 0.139119845697803
+   },
+   "control_auroc_damaging": {
+    "metric": "auroc",
+    "n": 300,
+    "value": 1.0,
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "p": 1.075652571798346e-50
+   }
+  },
+  "quadrant:conserved_and_damaging": {
+   "n_items": 150,
+   "n_parsed": 150,
+   "model_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.052465162948371426,
+    "ci": [
+     -0.2039294847868211,
+     0.10901620256849012
+    ],
+    "p": 0.5237156012076485
+   },
+   "control_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": 0.009508924863594434,
+    "ci": [
+     -0.14897101800292703,
+     0.17146226472757914
+    ],
+    "p": 0.9080579865903043
+   },
+   "control_phastcons_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.09629914910162432,
+    "ci": [
+     -0.25682770982226766,
+     0.06603543101719164
+    ],
+    "p": 0.2410849880960829
+   },
+   "degeneracy": {
+    "n": 150,
+    "distinct": 7,
+    "modal_value": 22.0,
+    "modal_share": 0.6866666666666666,
+    "parse_rate": 1.0
+   }
+  },
+  "quadrant:conserved_but_tolerated": {
+   "n_items": 150,
+   "n_parsed": 150,
+   "model_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": 0.03561362269696714,
+    "ci": [
+     -0.12788843951801776,
+     0.20298951776825092
+    ],
+    "p": 0.6652585192819187
+   },
+   "control_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": 0.026860130326023766,
+    "ci": [
+     -0.1376190541344053,
+     0.19662359577056474
+    ],
+    "p": 0.7442163154900922
+   },
+   "control_phastcons_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.0217540441676145,
+    "ci": [
+     -0.17960843473533217,
+     0.14745203456329073
+    ],
+    "p": 0.7915996206669716
+   },
+   "degeneracy": {
+    "n": 150,
+    "distinct": 9,
+    "modal_value": 22.0,
+    "modal_share": 0.5466666666666666,
+    "parse_rate": 1.0
+   }
+  },
+  "quadrant:unconserved_and_tolerated": {
+   "n_items": 150,
+   "n_parsed": 150,
+   "model_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.068364786439875,
+    "ci": [
+     -0.2276458316544607,
+     0.09713806310812735
+    ],
+    "p": 0.40582507971598464
+   },
+   "control_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.01906813574827121,
+    "ci": [
+     -0.17449185253213584,
+     0.1445694536489952
+    ],
+    "p": 0.8168460386905673
+   },
+   "control_phastcons_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.014610757833536112,
+    "ci": [
+     -0.17894101235302246,
+     0.14745410972955114
+    ],
+    "p": 0.8591494195848789
+   },
+   "degeneracy": {
+    "n": 150,
+    "distinct": 7,
+    "modal_value": 22.0,
+    "modal_share": 0.5933333333333334,
+    "parse_rate": 1.0
+   }
+  },
+  "quadrant:unconserved_but_damaging": {
+   "n_items": 150,
+   "n_parsed": 150,
+   "model_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.02468041165845824,
+    "ci": [
+     -0.17408010333557455,
+     0.1294839095694135
+    ],
+    "p": 0.764338026146072
+   },
+   "control_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": 0.0125629659703969,
+    "ci": [
+     -0.1444504547350928,
+     0.17307746937368032
+    ],
+    "p": 0.8787270105635154
+   },
+   "control_phastcons_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.016711477482689117,
+    "ci": [
+     -0.1829574819128589,
+     0.1484513865516078
+    ],
+    "p": 0.8391546097815474
+   },
+   "degeneracy": {
+    "n": 150,
+    "distinct": 10,
+    "modal_value": 22.0,
+    "modal_share": 0.58,
+    "parse_rate": 1.0
+   }
+  },
+  "all_items": {
+   "n_items": 600,
+   "n_parsed": 600,
+   "model_spearman": {
+    "metric": "spearman",
+    "n": 600,
+    "value": 0.01234079300574815,
+    "ci": [
+     -0.063960624796775,
+     0.0928216204810074
+    ],
+    "p": 0.762905486029636
+   },
+   "control_spearman": {
+    "metric": "spearman",
+    "n": 600,
+    "value": 0.028707578534728953,
+    "ci": [
+     -0.04983831881698185,
+     0.10310641840436253
+    ],
+    "p": 0.4827618177623115
+   },
+   "control_phastcons_spearman": {
+    "metric": "spearman",
+    "n": 600,
+    "value": 0.05560028938950873,
+    "ci": [
+     -0.02552605199944327,
+     0.1297219849107176
+    ],
+    "p": 0.1737870186822601
+   },
+   "degeneracy": {
+    "n": 600,
+    "distinct": 11,
+    "modal_value": 22.0,
+    "modal_share": 0.6016666666666667,
+    "parse_rate": 1.0
+   },
+   "model_auroc_damaging": {
+    "metric": "auroc",
+    "n": 600,
+    "value": 0.5123666666666666,
+    "ci": [
+     0.4706544046038002,
+     0.5530662195072842
+    ],
+    "p": 0.5528703355523757
+   },
+   "control_auroc_damaging": {
+    "metric": "auroc",
+    "n": 600,
+    "value": 0.495,
+    "ci": [
+     0.44871758215187135,
+     0.5418485032610635
+    ],
+    "p": 0.8323243539967589
+   }
+  },
+  "subset:unselected_reference": {
+   "n_items": 150,
+   "n_parsed": 150,
+   "model_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.016113362114488168,
+    "ci": [
+     -0.18106544232068886,
+     0.14348461712219654
+    ],
+    "p": 0.8448376447597882
+   },
+   "control_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.04251663035277988,
+    "ci": [
+     -0.20602738586801556,
+     0.12647292095330986
+    ],
+    "p": 0.6054368967417225
+   },
+   "control_phastcons_spearman": {
+    "metric": "spearman",
+    "n": 150,
+    "value": -0.03427514743450822,
+    "ci": [
+     -0.1978344201310433,
+     0.1271413648660008
+    ],
+    "p": 0.6771218503061817
+   },
+   "degeneracy": {
+    "n": 150,
+    "distinct": 8,
+    "modal_value": 22.0,
+    "modal_share": 0.54,
+    "parse_rate": 1.0
+   },
+   "note": "random unselected variants from the same 23 score sets; no quadrant selection"
+  }
+ },
+ "leakage_probe": {
+  "n": 120,
+  "recall_rate": 0.14166666666666666,
+  "mean_confidence": 0.19016666666666668,
+  "values_recalled": 0,
+  "recall_rate_pre_cutoff": 0.14166666666666666,
+  "n_pre_cutoff": 120,
+  "verdict_basis_tokens": [
+   "mavedb",
+   "kircher",
+   "saturation mutagenesis",
+   "satmut",
+   "saturation-mutagenesis"
+  ],
+  "note": "the probe supplies GRCh38 coordinates; the PREDICTION prompts never do, so this recall rate is an upper bound on what the prediction prompt could exploit"
+ },
+ "degeneracy": {
+  "main_pass": {
+   "n": 600,
+   "distinct": 11,
+   "modal_value": 22.0,
+   "modal_share": 0.6016666666666667,
+   "parse_rate": 1.0
+  },
+  "unselected_reference_pass": {
+   "n": 150,
+   "distinct": 8,
+   "modal_value": 22.0,
+   "modal_share": 0.54,
+   "parse_rate": 1.0
+  },
+  "self_consistency_60_replicates": {
+   "n": 60,
+   "agreement": 0.48333333333333334,
+   "pearson": 0.6245915532602079
+  },
+  "model_pred_vs_phyloP_spearman": {
+   "metric": "spearman",
+   "n": 600,
+   "value": 0.021501866288460132,
+   "ci": [
+    -0.06178463417268906,
+    0.09946205083845862
+   ],
+   "p": 0.5991324759525855
+  }
+ },
+ "contamination_risk": "LOW by construction (adversarial quadrant selection). All 600 items are pre_cutoff (MaveDB 2019 depositions): no post-cutoff source in reach carries enough conserved positions to populate the conserved quadrants - the post-cutoff STARR-seq pool GSE320469 has 28/2128 positions with phyloP>2. Leakage-probe source recall 14.2% (17/120) when coordinates are supplied, 0 measured values recalled, mean confidence 0.19.",
+ "caveats": [
+  "The control's AUROC of 0.000 (adversarial) and 1.000 (concordant) is forced by the quadrant selection and is NOT a performance claim; it is the definition of the contrast the eval sets up.",
+  "The model is at chance on BOTH subsets and also on a 150-item unselected reference slice from the same score sets, so its failure is not specific to the adversarial design.",
+  "The intended diagnostic - 'model tracks conservation rather than function' - cannot be resolved here, because the model's predictions do not track conservation either (Spearman 0.022 [-0.062,0.099] against phyloP). The prediction vector is near-constant, which is the more parsimonious explanation.",
+  "Severe prediction degeneracy: 11 distinct values over 600 items, modal value 22 on 60% of items. Any correlation computed on this vector is weakly identified.",
+  "Ground-truth measurability: on the unselected 32,079-variant pool phyloP tracks measured effect at Spearman 0.081 [0.071,0.092] and separates damaging from tolerated at AUROC 0.603 [0.591,0.616]. The truth is therefore measurable but conservation explains little of it.",
+  "On the post-cutoff STARR-seq pool, phyloP has no relationship with measured effect at all (Spearman -0.007 [-0.048,0.037], n=2128), i.e. that slice's truth may be noise-dominated - the same caveat the G1/G2 round raised.",
+  "Effect magnitudes are rank-normalised WITHIN score set; raw units are not comparable across the 23 elements.",
+  "Neural specialist baselines (Borzoi / Evo 2 / AlphaGenome / SpliceAI-via-GPU) NOT RUN - no GPU and no model API key in this environment."
+ ]
+}

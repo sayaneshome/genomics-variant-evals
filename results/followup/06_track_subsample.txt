@@ -1,0 +1,12 @@
+Lymphoblastoid (matched)   tracks=  6  AUROC all tracks=0.830
+Brain                      tracks= 43  AUROC all tracks=0.715
+Liver                      tracks=  8  AUROC all tracks=0.713
+
+Equalised to 6 tracks per tissue (2000 random subsets where a tissue has more than 6)
+  Lymphoblastoid (matched)   0.830 (all 6 tracks)
+  Brain                      median 0.709  range of subsets 0.684-0.730  max 0.745
+  Liver                      median 0.710  range of subsets 0.700-0.725  max 0.725
+  fraction of Brain 6-track subsets reaching the matched score: 0.0000
+  fraction of Liver 6-track subsets reaching the matched score: 0.0000
+  paired difference, matched - Brain (random 6-track subsets): +0.122 [+0.081, +0.167]
+  paired difference, matched - Liver (random 6-track subsets): +0.120 [+0.083, +0.158]

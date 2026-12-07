@@ -1,0 +1,43 @@
+== Mann-Whitney U, one-sided, normal approximation with tie correction
+  ChromBPNet: p=4.4e-58
+  Borzoi: p=1.0e-50
+  Enformer: p=4.5e-42
+== partial AUROC (FPR<=0.1, area/0.1) with 4,000-resample CI, and paired ChromBPNet - Borzoi
+  ChromBPNet: 0.582 [0.511,0.658]
+  Borzoi: 0.328 [0.239,0.429]
+  Enformer: 0.289 [0.212,0.385]
+  paired CB-BZ: +0.254 [+0.150,+0.353]
+== chromosome-cluster bootstrap (resample 22 chromosomes), Part I
+  ChromBPNet: AUROC CI 0.842-0.909
+  Borzoi: AUROC CI 0.823-0.883
+  Enformer: AUROC CI 0.778-0.860
+  ChromBPNet-Borzoi: +0.026 [-0.008,+0.058]
+  ChromBPNet-Enformer: +0.059 [+0.029,+0.086]
+  Borzoi-Enformer: +0.033 [+0.010,+0.059]
+  tissue Lymph-Brain: 0.1048 [+0.074,+0.135]
+  tissue Lymph-Liver: 0.1060 [+0.070,+0.143]
+== text models, Part I, individual
+  claude-sonnet-5: AUROC(label x confidence) 0.580 [0.541,0.618]  acc 0.500
+  claude-opus-5: AUROC(label x confidence) 0.534 [0.505,0.562]  acc 0.520
+  claude-fable-5-1: AUROC(label x confidence) 0.622 [0.578,0.664]  acc 0.585
+== Part II top-decile precision CI (adversarial) and Fable-only
+  concordant Enformer: top-decile 0.233 element CI [0.036,0.424]
+  concordant ChromBPNet: top-decile 0.267 element CI [0.147,0.500]
+  concordant Borzoi: top-decile 0.267 element CI [0.143,0.393]
+  concordant Evo 2: top-decile 0.133 element CI [0.000,0.267]
+  adversarial Enformer: top-decile 0.200 element CI [0.032,0.367]
+  adversarial ChromBPNet: top-decile 0.233 element CI [0.077,0.467]
+  adversarial Borzoi: top-decile 0.200 element CI [0.000,0.387]
+  adversarial Evo 2: top-decile 0.000 element CI [0.000,0.038]
+  Fable own rows 398  by half: {'concordant': 207, 'adversarial': 191}
+  fable g12 cols ['pred_effect', 'rationale']
+concordant  Fable, all 600 (as published)    n=300 rho=+0.185 elCI [+0.011,+0.335]
+concordant  Fable, own answers only          n=207 rho=+0.284 elCI [+0.073,+0.476]
+concordant  fallback rows (Opus answered)    n= 93 rho=+0.014 elCI [-0.236,+0.219]
+adversarial Fable, all 600 (as published)    n=300 rho=-0.125 elCI [-0.285,+0.051]
+adversarial Fable, own answers only          n=191 rho=-0.062 elCI [-0.226,+0.096]
+adversarial fallback rows (Opus answered)    n=109 rho=-0.244 elCI [-0.476,+0.023]
+fallback rows by element (top): {'HBG1 promoter': 27, 'F9 promoter': 25, 'ZRS enhancer': 23, 'BCL11A enhancer': 18, 'RET enhancer': 18, 'IRF6 enhancer': 15}
+Sonnet 5 concordant: +0.008 var[-0.105,+0.119] el[-0.127,+0.165] | adversarial: +0.075 var[-0.044,+0.189] el[-0.113,+0.250]
+Opus 5 concordant: +0.137 var[+0.023,+0.246] el[-0.016,+0.291] | adversarial: -0.000 var[-0.115,+0.115] el[-0.185,+0.186]
+Fable 5.1 concordant: +0.185 var[+0.074,+0.290] el[+0.014,+0.338] | adversarial: -0.125 var[-0.237,-0.009] el[-0.276,+0.047]
