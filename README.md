@@ -19,7 +19,7 @@ Each task also has controls: a JASPAR motif-disruption scan for Part I, and phyl
 
 **Full write-ups:** [`docs/part1_chromatin_direction.html`](docs/part1_chromatin_direction.html) and [`docs/part2_reporter_magnitude.html`](docs/part2_reporter_magnitude.html). Download and open them in a browser.
 
-*Sayane Shome, independent project. With thanks to Daniel Nachun and Lei Xue (Stanford University) for reviewing the study design. Related: [github.com/sayaneshome/bio-rl-environments](https://github.com/sayaneshome/bio-rl-environments).*
+*Sayane Shome, independent project. With thanks to Vatsal Arya for contributions to the analyses, and to Daniel Nachun and Lei Xue (Stanford University) for reviewing the study design. Related: [github.com/sayaneshome/bio-rl-environments](https://github.com/sayaneshome/bio-rl-environments).*
 
 ## Headline results
 
