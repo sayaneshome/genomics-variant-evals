@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Zero-shot Variant Effects II</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Karla:wght@400;500;600;700&display=swap">
 <style>
@@ -187,7 +188,7 @@
     <p>Performance is measured as <strong>Spearman&nbsp;&rho;</strong>, the rank correlation between predicted and measured effect, where 0 indicates no relationship and 1 a perfect ordering.</p>
     <p>On the half where conservation agrees with the measurement, conservation itself is the strongest predictor, at &rho;&nbsp;=&nbsp;0.749 and 0.778 for its two standard scores; the best model, Enformer, reaches 0.470. On the half where conservation actively points the wrong way, scoring about &minus;0.75, the three models trained on experimental data sit near +0.15. That residual is not statistically secure: once the uncertainty is computed by resampling whole regulatory elements rather than individual variants, which is the appropriate unit because variants within an element are not independent, every one of those intervals includes zero.</p>
     <p>Neither DNA language model carries detectable information about effect magnitude in either half, under either bootstrap. On an unselected sample of 150 further variants from the same score sets, conservation scores near zero, and Enformer and Borzoi show nominal evidence of a signal (&rho;&nbsp;=&nbsp;0.198 and 0.206, intervals only narrowly excluding zero).</p>
-    <p>The companion report evaluates <a href="part1_chromatin_direction.html">the direction of chromatin-accessibility effects on a separate dataset</a>.</p>
+    <p>The companion report evaluates <a href="https://sayaneshome.github.io/genomics-variant-evals/part1_chromatin_direction.html">the direction of chromatin-accessibility effects on a separate dataset</a>.</p>
   </div>
 
   <section>
@@ -576,32 +577,12 @@
   </section>
 
   <section>
-    <div class="shead"><span class="n">6</span><h2>Testing the predictions experimentally</h2></div>
-    <p>On the half of this benchmark where conservation misleads, no model&rsquo;s signal survives element-level resampling, and on an unselected sample only two models show nominal evidence of a signal. For effect magnitude, then, computation can prioritise but cannot decide. The open questions are experimental ones.</p>
-    <div class="tbl">
-      <table class="fixed">
-        <colgroup><col style="width:42%"><col style="width:58%"></colgroup>
-        <caption>Open questions from this report and assays that could address them.</caption>
-        <thead><tr><th>Open question</th><th>Assay</th></tr></thead>
-        <tbody>
-            <tr><td>How large is the effect, measured directly?</td><td><strong>Reporter gene assays</strong> on variant libraries built through <strong>gene synthesis and cloning</strong>, with replicates designed in</td></tr>
-            <tr><td>What is the noise floor of the measurement? (unmeasured, &sect;5)</td><td>Replicated <strong>reporter gene assays</strong> in <strong>stable reporter cell lines</strong>, giving a split-replicate reliability ceiling</td></tr>
-            <tr><td>Does an episomal reporter effect hold at the endogenous locus?</td><td><strong>CRISPR knock-in</strong> of the variant, read out by <strong>bulk RNA-seq</strong> or targeted <strong>qPCR</strong>, in independent genotype-verified clones with matched unedited controls and biological replicates</td></tr>
-            <tr><td>Do candidate factors bind differently at a discordant site, and is local accessibility altered?</td><td><strong>ChIP-seq</strong>, <strong>CUT&amp;RUN</strong> or <strong>CUT&amp;Tag</strong> for candidate factors, and <strong>ATAC-seq</strong> for accessibility</td></tr>
-            <tr><td>Does the effect size depend on cell context?</td><td>The same assays in <strong>iPSC-derived</strong> neuronal, cardiac, hepatic or pancreatic cells, or in <strong>organoid</strong> models</td></tr>
-            <tr><td>Which parts of an element matter at its native locus?</td><td><strong>Pooled CRISPR interference or activation screens</strong> tiled across the element (these perturb regions; testing exact substitutions needs a variant-editing design)</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section>
-    <div class="shead"><span class="n">7</span><h2>Acknowledgments</h2></div>
+    <div class="shead"><span class="n">6</span><h2>Acknowledgments</h2></div>
     <p><a href="https://sayaneshome.github.io">Sayane Shome</a> conceived, designed the benchmark and formulated the evaluation tasks. I thank Vatsal Arya for contributions to the analyses and the interpretation of the results, and Daniel Nachun and Lei Xue (Stanford University) for reviewing the study design and for constructive feedback that strengthened it. AI assistance was used in writing and editing this report.</p>
   </section>
 
   <section>
-    <div class="shead"><span class="n">8</span><h2>References</h2></div>
+    <div class="shead"><span class="n">7</span><h2>References</h2></div>
     <div class="refs">
       <div id="r1"><span class="m">1</span><p><b>Kircher M, Xiong C, Martin B, <i class="sp">et al.</i></b> Saturation mutagenesis of twenty disease-associated regulatory elements at single base-pair resolution. <i class="sp">Nature Communications</i> 2019;10:3583. <code>doi:10.1038/s41467-019-11526-w</code>. The originating measurements for 21 of the 23 score sets used here.</p></div>
       <div id="r2"><span class="m">2</span><p><b>Rubin AF, Stone J, Bianchi AH, <i class="sp">et al.</i></b> MaveDB 2024: a curated community database with over seven million variant effects from multiplexed functional assays. <i class="sp">Genome Biology</i> 2025;26:13. <code>api.mavedb.org</code>; 23 saturation-mutagenesis score sets, 32,079 mapped SNVs retrieved.</p></div>
@@ -617,3 +598,5 @@
 
 
 </div>
+
+</body></html>

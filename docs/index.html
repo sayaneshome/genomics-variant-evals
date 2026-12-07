@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-shot Variant Effects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FAF9F6;--card:#FFFFFF;--ink:#1B1B1E;--body:#32323A;--muted:#6F6A62;--rule:#E2DFD8;--accent:#1F556F}
+@media (prefers-color-scheme:dark){:root{--paper:#15161A;--card:#1D1F24;--ink:#EDEBE6;--body:#CFCCC5;--muted:#9A958C;--rule:#2E3036;--accent:#7FB3CC}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--body);font:16px/1.6 Karla,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:64px 24px 80px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-family:Newsreader,Georgia,serif;font-weight:500;color:var(--ink);font-size:44px;line-height:1.15;margin:10px 0 16px}
+.lede{font-size:18px;max-width:680px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin:40px 0}
+a.card{display:block;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:24px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .part{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.card h2{font-family:Newsreader,Georgia,serif;font-weight:500;color:var(--ink);font-size:24px;margin:6px 0 10px}
+.card p{margin:0 0 14px;font-size:15px}
+.card .go{color:var(--accent);font-weight:600;font-size:14px}
+footer{border-top:1px solid var(--rule);padding-top:20px;font-size:14px;color:var(--muted)}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Benchmark reports</div>
+  <h1>Zero-shot prediction of cis-regulatory variant effects</h1>
+  <p class="lede">Can models predict what a single-nucleotide change does to a human regulatory element, with no training on these variants? Two benchmarks compare supervised sequence models, DNA language models and general-purpose language models against motif and conservation controls.</p>
+
+  <div class="grid">
+    <a class="card" href="part1_chromatin_direction.html">
+      <div class="part">Part I</div>
+      <h2>Direction of chromatin accessibility</h2>
+      <p>Does the alternate allele open or close chromatin? 600 caQTLs from pooled ATAC-seq of lymphoblastoid cell lines across 10 populations.</p>
+      <span class="go">Read the report →</span>
+    </a>
+    <a class="card" href="part2_reporter_magnitude.html">
+      <div class="part">Part II</div>
+      <h2>Magnitude of reporter effect</h2>
+      <p>How large is a substitution's effect? 600 MPRA-measured variants in 23 regulatory elements, half chosen so conservation disagrees with the measurement.</p>
+      <span class="go">Read the report →</span>
+    </a>
+  </div>
+
+  <footer>
+    Sayane Shome · <a href="https://sayaneshome.github.io">sayaneshome.github.io</a> · Code and data: <a href="https://github.com/sayaneshome/genomics-variant-evals">github.com/sayaneshome/genomics-variant-evals</a>
+  </footer>
+</main>
+</body>
+</html>

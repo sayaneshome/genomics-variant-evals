@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Zero-shot Variant Effects I</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Karla:wght@400;500;600;700&display=swap">
 <style>
@@ -187,7 +188,7 @@
     <p>Performance is measured as <strong>AUROC</strong>: the probability that a model ranks a randomly chosen opening variant above a randomly chosen closing one, where 0.500 is chance and 1.000 is perfect.</p>
     <p>Direction proved largely predictable. ChromBPNet scored highest at <strong>0.878</strong>, followed by Borzoi at 0.852 and Enformer at 0.819. Compared on the same variants, the difference between ChromBPNet and Borzoi is not statistically significant, and both score higher than Enformer. ChromBPNet and Borzoi are each averages of several trained models, whereas Enformer is a single model (&sect;3).</p>
     <p>The clearest evidence that proximity to the measurement matters comes from within a single model: reading Enformer&rsquo;s prediction from a mismatched tissue instead of the matching one costs about 0.10 AUROC.</p>
-    <p>The companion report evaluates <a href="part2_reporter_magnitude.html">relative reporter-effect magnitude on a separate saturation-mutagenesis dataset</a>.</p>
+    <p>The companion report evaluates <a href="https://sayaneshome.github.io/genomics-variant-evals/part2_reporter_magnitude.html">relative reporter-effect magnitude on a separate saturation-mutagenesis dataset</a>.</p>
   </div>
 
   <section>
@@ -539,32 +540,12 @@
   </section>
 
   <section>
-    <div class="shead"><span class="n">7</span><h2>Testing the predictions experimentally</h2></div>
-    <p>A model that is right about three times in four is a screening tool, not a result. Whether a variant has any effect, what it does in other tissues, and whether it changes gene expression can only be settled experimentally.</p>
-    <div class="tbl">
-      <table class="fixed">
-        <colgroup><col style="width:42%"><col style="width:58%"></colgroup>
-        <caption>Open questions from this report and assays that could address them.</caption>
-        <thead><tr><th>Open question</th><th>Assay</th></tr></thead>
-        <tbody>
-            <tr><td>Does the predicted allele really sit in more open chromatin at the endogenous locus?</td><td><strong>CRISPR knock-in</strong> of the alternate allele into a matched cell line, followed by <strong>ATAC-seq</strong>, in independent genotype-verified clones with matched unedited controls and biological replicates</td></tr>
-            <tr><td>Does the variant alter binding of a candidate transcription factor?</td><td><strong>ChIP-seq</strong>, <strong>CUT&amp;RUN</strong> or <strong>CUT&amp;Tag</strong> for candidate factors, on both alleles</td></tr>
-            <tr><td>Does a change in accessibility change expression?</td><td><strong>Bulk RNA-seq</strong> and targeted <strong>qPCR</strong> on edited clones; <strong>reporter gene assays</strong> for the element in isolation</td></tr>
-            <tr><td>Does the variant have any effect at all?</td><td><strong>Reporter gene assays</strong> on candidate and matched null variants, built through <strong>gene synthesis and cloning</strong> (these measure reporter activity, not endogenous accessibility); exact substitutions at scale need a variant-editing design rather than a <strong>pooled CRISPR screen</strong>, which perturbs whole regions</td></tr>
-            <tr><td>Does the effect hold outside lymphoblastoid cells? (the 0.10 AUROC tissue gap in &sect;4)</td><td><strong>ATAC-seq</strong> in <strong>iPSC-derived</strong> neuronal, cardiac, hepatic or pancreatic cells, or in <strong>organoid</strong> models</td></tr>
-            <tr><td>Does the variant change expression differently across cell types in a mixed population?</td><td><strong>Single-cell or single-nucleus RNA-seq</strong> (measures expression, not accessibility)</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section>
-    <div class="shead"><span class="n">8</span><h2>Acknowledgments</h2></div>
+    <div class="shead"><span class="n">7</span><h2>Acknowledgments</h2></div>
     <p><a href="https://sayaneshome.github.io">Sayane Shome</a> conceived, designed the benchmark and formulated the evaluation tasks. I thank Vatsal Arya for contributions to the analyses and the interpretation of the results, and Daniel Nachun and Lei Xue (Stanford University) for reviewing the study design and for constructive feedback that strengthened it. AI assistance was used in writing and editing this report.</p>
   </section>
 
   <section>
-    <div class="shead"><span class="n">9</span><h2>References</h2></div>
+    <div class="shead"><span class="n">8</span><h2>References</h2></div>
     <div class="refs">
       <div id="r1"><span class="m">1</span><p><b>Tehranchi A, Hie B, Dacre M, <i class="sp">et al.</i></b> Fine-mapping <i class="sp">cis</i>-regulatory variants in diverse human populations. <i class="sp">eLife</i> 2019;8:e39595. <code>PMC6335058</code>.</p></div>
       <div id="r2"><span class="m">2</span><p><b>Pampari A, <i class="sp">et al.</i></b> ChromBPNet: bias-factorized, base-resolution deep learning models of chromatin accessibility. <i class="sp">bioRxiv</i> 2024. <code>doi:10.1101/2024.12.25.630221</code>. Weights: ENCODE <code>ENCFF142IOR</code>, from GM12878 ATAC-seq (<code>ENCSR389HIH</code>), a lymphoblastoid context matched to but not identical with the pooled cell lines of ref.&nbsp;[1].</p></div>
@@ -578,3 +559,5 @@
 
 
 </div>
+
+</body></html>

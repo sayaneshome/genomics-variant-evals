@@ -17,7 +17,7 @@ Eight models were scored on each task:
 
 Each task also has controls: a JASPAR motif-disruption scan for Part I, and phyloP/phastCons conservation for Part II.
 
-**Full write-ups:** [`docs/part1_chromatin_direction.html`](docs/part1_chromatin_direction.html) and [`docs/part2_reporter_magnitude.html`](docs/part2_reporter_magnitude.html). Download and open them in a browser.
+**Full write-ups (web):** [Part I: direction of chromatin accessibility](https://sayaneshome.github.io/genomics-variant-evals/part1_chromatin_direction.html) · [Part II: magnitude of reporter effect](https://sayaneshome.github.io/genomics-variant-evals/part2_reporter_magnitude.html) · [overview](https://sayaneshome.github.io/genomics-variant-evals/). Sources are in [`docs/`](docs/).
 
 *Sayane Shome, independent project. With thanks to Vatsal Arya for contributions to the analyses, and to Daniel Nachun and Lei Xue (Stanford University) for reviewing the study design. Related: [github.com/sayaneshome/bio-rl-environments](https://github.com/sayaneshome/bio-rl-environments).*
 
